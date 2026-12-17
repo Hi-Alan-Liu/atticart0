@@ -1,0 +1,127 @@
+---
+import { works } from '../data/site';
+---
+
+<section class="works" id="works" aria-labelledby="works-title">
+  <div class="works__pin">
+    <header class="works__head">
+      <p class="eyebrow">Works on the line</p>
+      <h2 id="works-title" class="section-title">晾在屋頂上的作品</h2>
+      <p class="works__note">學員與老師在屋塔房完成的作品。<span class="works__tip">（目前為示意畫面，待換上作品照）</span></p>
+    </header>
+
+    <div class="works__viewport">
+      <ul class="works__track">
+        {works.map((w, i) => (
+          <li class="work" style={`--tilt:${i % 2 ? 1.6 : -1.8}deg`}>
+            <span class="work__pin work__pin--l" aria-hidden="true"></span>
+            <span class="work__pin work__pin--r" aria-hidden="true"></span>
+            <figure>
+              <div class={`work__art work__art--${w.hue}`} role="img" aria-label={`${w.title}（示意）`}></div>
+              <figcaption>
+                <strong>{w.title}</strong>
+                <span>{w.medium}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .works {
+    background: linear-gradient(180deg, var(--paper) 0, var(--night-800) 110px, var(--night-900) 100%);
+    color: var(--moon);
+  }
+  .works__pin { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 120px 0 64px; overflow: hidden; }
+  .works__head { padding: 0 var(--gutter); max-width: 1200px; }
+  .works__note { opacity: 0.75; margin: 1rem 0 0; }
+  .works__tip { font-size: 0.85em; opacity: 0.7; }
+
+  .works__viewport { margin-top: 48px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .works__viewport::-webkit-scrollbar { display: none; }
+  .works__track {
+    --card: clamp(220px, 26vw, 320px);
+    position: relative;
+    display: flex;
+    gap: clamp(28px, 4vw, 56px);
+    list-style: none;
+    margin: 0;
+    padding: 28px var(--gutter) 24px;
+    width: max-content;
+  }
+  /* 晾衣繩 */
+  .works__track::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 30px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(243, 233, 210, 0.55) 4%, rgba(243, 233, 210, 0.55) 96%, transparent);
+  }
+  .work { width: var(--card); scroll-snap-align: center; transform: rotate(var(--tilt)); transform-origin: 50% 0; position: relative; }
+  .work__pin { position: absolute; top: -6px; width: 10px; height: 26px; border-radius: 3px; background: var(--wood); box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.18); z-index: 1; }
+  .work__pin--l { left: 22%; }
+  .work__pin--r { right: 22%; }
+  .work figure { margin: 0; background: #fbf7ee; padding: 12px 12px 14px; color: var(--ink); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+  .work figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; font-size: 0.9rem; }
+  .work figcaption strong { font-family: var(--font-hand); font-weight: 400; font-size: 1.1rem; }
+  .work figcaption span { color: var(--ink-soft); font-size: 0.8rem; }
+
+  .work__art { aspect-ratio: 4 / 5; }
+  .work__art--starry {
+    background:
+      radial-gradient(circle at 78% 20%, #ffe28a 0 7%, rgba(255, 226, 138, 0.35) 8% 12%, transparent 13%),
+      repeating-radial-gradient(circle at 35% 35%, #2c4f9e 0 6px, #1e3a7a 6px 12px, #3d68b8 12px 15px),
+      #1b2a5a;
+  }
+  .work__art--pearl {
+    background:
+      radial-gradient(circle at 60% 40%, transparent 0 24%, #101635 25%),
+      radial-gradient(circle at 45% 42%, #fffaf0 0 28%, #e8dcc2 30%, transparent 31%),
+      radial-gradient(circle at 20% 80%, #fff 0 2%, transparent 3%),
+      radial-gradient(circle at 80% 75%, #fff 0 1.6%, transparent 2.4%),
+      #101635;
+  }
+  .work__art--ocean {
+    background:
+      radial-gradient(circle at 70% 30%, #fffef8 0 4%, transparent 5%),
+      radial-gradient(circle at 30% 60%, #f6f1e4 0 3%, transparent 4%),
+      repeating-linear-gradient(170deg, #1f6f86 0 14px, #2b8da3 14px 22px, #5fb7c2 22px 25px),
+      #1f6f86;
+  }
+  .work__art--forest {
+    background:
+      radial-gradient(circle at 50% 50%, #f5efe2 0 26%, transparent 27%),
+      radial-gradient(circle at 50% 50%, #4f6b4a 0 38%, transparent 39%),
+      radial-gradient(circle at 36% 30%, #c56b6b 0 4%, transparent 5%),
+      radial-gradient(circle at 66% 70%, #e8a65a 0 4%, transparent 5%),
+      radial-gradient(circle at 50% 50%, #8a9e6a 0 42%, transparent 43%),
+      #efe6d4;
+  }
+  .work__art--bloom {
+    background:
+      radial-gradient(ellipse 34% 40% at 50% 46%, rgba(255, 255, 255, 0.55) 0 98%, transparent 100%),
+      radial-gradient(circle at 44% 50%, #e89ab0 0 8%, transparent 9%),
+      radial-gradient(circle at 56% 44%, #f6c6a8 0 7%, transparent 8%),
+      radial-gradient(circle at 52% 56%, #b9a7d6 0 6%, transparent 7%),
+      linear-gradient(180deg, #2a2440 0 78%, #8f6d55 78%);
+  }
+  .work__art--lunar {
+    background:
+      radial-gradient(circle at 42% 40%, #c9c3b4 0 5%, transparent 6%),
+      radial-gradient(circle at 60% 58%, #c9c3b4 0 7%, transparent 8%),
+      radial-gradient(circle at 50% 48%, #f1ece0 0 30%, rgba(241, 236, 224, 0.25) 33%, transparent 42%),
+      #15182c;
+  }
+
+  .works.is-pinned .works__viewport { overflow: visible; scroll-snap-type: none; }
+
+  @media (hover: hover) {
+    .work { transition: transform 0.6s var(--ease-out); }
+    .work:hover { transform: rotate(0deg) translateY(-6px); }
+  }
+</style>

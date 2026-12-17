@@ -1,0 +1,55 @@
+---
+// 導覽列：左側小月亮隨捲動從新月變滿月，兼作進度條。
+const links = [
+  { href: '#works', label: '作品' },
+  { href: '#courses', label: '課程' },
+  { href: '#shop', label: '小舖' },
+  { href: '#space', label: '包場' },
+  { href: '#contact', label: '聯絡' },
+];
+---
+
+<header class="nav">
+  <a class="nav__brand" href="#top" aria-label="月亮上的屋塔房，回到頂端">
+    <svg class="nav__moon" viewBox="0 0 28 28" aria-hidden="true">
+      <defs><clipPath id="navMoonClip"><circle cx="14" cy="14" r="11" /></clipPath></defs>
+      <circle cx="14" cy="14" r="11" fill="var(--moon)" />
+      <circle class="nav__moon-shadow" cx="14" cy="14" r="11.5" fill="var(--night-700)" clip-path="url(#navMoonClip)" />
+      <circle cx="14" cy="14" r="11" fill="none" stroke="var(--moon)" stroke-opacity="0.5" />
+    </svg>
+    <span class="nav__name">月亮上的屋塔房</span>
+  </a>
+  <nav aria-label="主要選單">
+    <ul class="nav__links">
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="nav__cta btn btn--amber" href="#courses">預約課程</a>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px var(--gutter);
+    color: var(--moon);
+    transition: background-color 0.4s, backdrop-filter 0.4s, color 0.4s;
+  }
+  .nav.is-scrolled { background: rgba(15, 19, 48, 0.72); backdrop-filter: blur(10px); }
+  .nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
+  .nav__moon { width: 28px; height: 28px; }
+  .nav__name { font-family: var(--font-hand); letter-spacing: 0.12em; font-size: 1.05rem; }
+  .nav__links { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
+  .nav__links a { text-decoration: none; font-size: 0.95rem; letter-spacing: 0.15em; opacity: 0.8; transition: opacity 0.3s; }
+  .nav__links a:hover { opacity: 1; }
+  .nav__cta { padding: 0.5em 1.2em; font-size: 0.85rem; }
+
+  @media (max-width: 760px) {
+    .nav__links { display: none; }
+    .nav__name { font-size: 0.95rem; }
+  }
+</style>

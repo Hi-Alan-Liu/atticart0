@@ -1,0 +1,86 @@
+:root {
+  /* 夜：屋外的月光 */
+  --night-900: #0f1330;
+  --night-800: #1b2140;
+  --night-700: #283058;
+  --moon: #f3e9d2;
+  --moon-shade: #e2d4b4;
+  --logo: #e9dec4;
+  --amber: #e8a65a;
+  --amber-glow: #ffd08a;
+  /* 屋內：畫室的暖色 */
+  --paper: #f7f2e8;
+  --paper-2: #efe6d4;
+  --wood: #c9a77c;
+  --champagne: #b8955a;
+  --ink: #2e2a33;
+  --ink-soft: #6a6270;
+
+  --font-serif: 'Noto Serif TC', 'Songti TC', serif;
+  --font-hand: 'LXGW WenKai TC', 'Noto Serif TC', serif;
+  --font-latin: 'Fraunces', Georgia, serif;
+
+  --gutter: clamp(16px, 5vw, 64px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+  margin: 0;
+  background: var(--night-900);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+
+h1, h2, h3 { font-family: var(--font-hand); font-weight: 400; line-height: 1.3; margin: 0; }
+
+.eyebrow {
+  font-family: var(--font-latin);
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  color: var(--champagne);
+}
+
+.section-title { font-size: clamp(2rem, 5vw, 3.4rem); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.8em 1.6em;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  text-decoration: none;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  transition: background-color 0.3s, color 0.3s, transform 0.3s var(--ease-out);
+}
+.btn:hover { transform: translateY(-2px); }
+.btn--amber { background: var(--amber); border-color: var(--amber); color: var(--night-900); }
+.btn--amber:hover { background: var(--amber-glow); }
+
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 進場淡入：JS 啟用時才隱藏，確保無 JS 也能閱讀 */
+.js-motion [data-reveal] { opacity: 0; transform: translateY(24px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

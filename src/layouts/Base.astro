@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string }
+const {
+  title = '月亮上的屋塔房 ATTIC ART｜在月光下畫畫',
+  description = '高雄新興區的手作畫室。壓克力、珍珠月亮繪畫、星夜夜燈與 3D 數位課程，企業包場與場地租借。Drawing on the moon.',
+} = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const favicon = `${base}favicon.svg`;
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0f1330" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=LXGW+WenKai+TC&family=Noto+Serif+TC:wght@400;600&display=swap"
+    />
+    <script is:inline>
+      // 開啟動畫時先隱藏開場元素；若腳本 4 秒內沒接手，還原成靜態畫面
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-motion');
+        setTimeout(function () {
+          if (!window.__motionReady) document.documentElement.classList.remove('js-motion');
+        }, 4000);
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,90 @@
+---
+import { contact } from '../data/site';
+const year = new Date().getFullYear();
+
+// 城市屋頂線：固定的建築輪廓，部分窗戶亮著燈
+const buildings = [
+  [0, 120], [70, 80], [130, 150], [210, 100], [270, 170], [350, 90], [420, 130], [490, 70],
+  [560, 160], [640, 110], [700, 190], [780, 95], [850, 140], [930, 80], [1000, 165], [1080, 105],
+  [1150, 145], [1230, 85], [1300, 125], [1370, 95],
+];
+---
+
+<footer class="night" id="contact" aria-labelledby="contact-title">
+  <div class="night__sky" aria-hidden="true">
+    <div class="night__moon"></div>
+  </div>
+
+  <div class="night__inner">
+    <p class="eyebrow">See you under the moon</p>
+    <h2 id="contact-title" class="section-title">晚安，下次見。</h2>
+
+    <dl class="info">
+      <div>
+        <dt>地址</dt>
+        <dd><a href={contact.mapUrl} target="_blank" rel="noopener">{contact.address}</a></dd>
+      </div>
+      <div>
+        <dt>電話</dt>
+        <dd><a href={contact.phoneHref}>{contact.phone}</a></dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd>
+      </div>
+      <div>
+        <dt>追蹤我們</dt>
+        <dd class="info__social">
+          <a href={contact.instagram} target="_blank" rel="noopener">Instagram</a>
+          <a href={contact.facebook} target="_blank" rel="noopener">Facebook</a>
+          <a href={contact.pinkoi} target="_blank" rel="noopener">Pinkoi</a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <svg class="skyline" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    {buildings.map(([x, h], i) => (
+      <g>
+        <rect x={x} y={200 - h} width="72" height={h} fill="#0a0d24" />
+        {i % 3 !== 1 && <rect x={x + 18} y={200 - h + 24} width="10" height="12" fill="#e8a65a" opacity="0.85" />}
+        {i % 4 === 0 && <rect x={x + 42} y={200 - h + 52} width="10" height="12" fill="#ffd08a" opacity="0.6" />}
+      </g>
+    ))}
+  </svg>
+
+  <p class="legal">© {year} {contact.company} · ATTIC ART</p>
+</footer>
+
+<style>
+  .night {
+    position: relative;
+    background: linear-gradient(180deg, #f7e4d2 0%, #6d6596 14%, var(--night-800) 36%, var(--night-900) 100%);
+    color: var(--moon);
+    padding: clamp(160px, 20vw, 260px) var(--gutter) 0;
+    overflow: hidden;
+  }
+  .night__sky { position: absolute; inset: 0; pointer-events: none; }
+  .night__moon {
+    position: absolute;
+    right: 12%;
+    top: 22%;
+    width: clamp(64px, 9vw, 120px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fbf5e6, #e2d4b4);
+    box-shadow: 0 0 80px rgba(243, 233, 210, 0.35);
+  }
+  .night__inner { position: relative; max-width: 1120px; margin: 0 auto; }
+  .info { margin: clamp(40px, 5vw, 64px) 0 0; display: grid; grid-template-columns: repeat(4, auto); gap: 28px 48px; justify-content: start; }
+  .info dt { font-size: 0.8rem; letter-spacing: 0.2em; opacity: 0.6; }
+  .info dd { margin: 6px 0 0; }
+  .info a { text-decoration: none; border-bottom: 1px solid rgba(243, 233, 210, 0.3); transition: border-color 0.3s; }
+  .info a:hover { border-color: var(--amber); }
+  .info__social { display: flex; gap: 16px; flex-wrap: wrap; }
+  .skyline { position: relative; width: calc(100% + 2 * var(--gutter)); margin-left: calc(-1 * var(--gutter)); height: clamp(90px, 14vw, 200px); margin-top: clamp(64px, 8vw, 120px); }
+  .legal { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; font-size: 0.78rem; opacity: 0.5; letter-spacing: 0.1em; }
+
+  @media (max-width: 900px) { .info { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .info { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteNav from '../components/SiteNav.astro';
+import HeroMoon from '../components/HeroMoon.astro';
+import AboutTable from '../components/AboutTable.astro';
+import WorksClothesline from '../components/WorksClothesline.astro';
+import CourseMenu from '../components/CourseMenu.astro';
+import MoonShop from '../components/MoonShop.astro';
+import SpaceDawn from '../components/SpaceDawn.astro';
+import GoodnightFooter from '../components/GoodnightFooter.astro';
+---
+
+<Base>
+  <SiteNav />
+  <main>
+    <HeroMoon />
+    <AboutTable />
+    <WorksClothesline />
+    <CourseMenu />
+    <MoonShop />
+    <SpaceDawn />
+  </main>
+  <GoodnightFooter />
+</Base>
+
+<script>
+  import '../scripts/motion';
+</script>

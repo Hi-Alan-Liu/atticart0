@@ -1,0 +1,236 @@
+---
+// Hero：線條 logo 自己畫出來 → 長成大月亮上的屋塔房 → 捲動時鏡頭推進閣樓圓窗。
+// 插畫目前以 SVG 手刻作為原型；正式版會換成工作室手繪的分層圖（保留相同的 id / class 即可沿用動畫）。
+
+// 固定亂數種子，讓星空每次建置都長得一樣
+let seed = 20261218;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+const layer = (count: number, rMin: number, rMax: number) =>
+  Array.from({ length: count }, () => ({
+    x: +(rand() * 1440).toFixed(1),
+    y: +(rand() * 760).toFixed(1),
+    r: +(rMin + rand() * (rMax - rMin)).toFixed(2),
+    d: +(rand() * 5).toFixed(2),
+  }));
+
+const stars = { far: layer(110, 0.6, 1.2), mid: layer(55, 1, 1.8), near: layer(18, 1.6, 2.6) };
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero__stage">
+    <svg class="hero__scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="55%" stop-color="#f3e9d2" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#f3e9d2" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="moonBody" cx="42%" cy="30%" r="75%">
+          <stop offset="0%" stop-color="#fbf5e6" />
+          <stop offset="70%" stop-color="#f0e4c8" />
+          <stop offset="100%" stop-color="#ddcca6" />
+        </radialGradient>
+        <radialGradient id="windowLight" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stop-color="#fff1c9" />
+          <stop offset="100%" stop-color="#e8a65a" />
+        </radialGradient>
+        <!-- 手繪抖動感與紙紋 -->
+        <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" />
+        </filter>
+        <filter id="moonGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" />
+          <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.48  0 0 0 0 0.36  0 0 0 0.22 0" />
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+        <clipPath id="moonClip"><circle cx="720" cy="1110" r="540" /></clipPath>
+      </defs>
+
+      <g class="stars" data-depth="0.15">
+        {stars.far.map((s) => <circle cx={s.x} cy={s.y} r={s.r} style={`--d:${s.d}s`} />)}
+      </g>
+      <g class="stars" data-depth="0.35">
+        {stars.mid.map((s) => <circle cx={s.x} cy={s.y} r={s.r} style={`--d:${s.d}s`} />)}
+      </g>
+      <g class="stars stars--near" data-depth="0.6">
+        {stars.near.map((s) => <circle cx={s.x} cy={s.y} r={s.r} style={`--d:${s.d}s`} />)}
+      </g>
+
+      <g class="scene">
+        <g class="moon">
+          <circle cx="720" cy="1110" r="760" fill="url(#moonGlow)" class="moon__glow" />
+          <circle cx="720" cy="1110" r="540" fill="url(#moonBody)" />
+          <g clip-path="url(#moonClip)" fill="#d9c79f" opacity="0.55">
+            <ellipse cx="520" cy="750" rx="56" ry="38" />
+            <ellipse cx="930" cy="720" rx="34" ry="22" />
+            <ellipse cx="1040" cy="870" rx="70" ry="46" />
+            <ellipse cx="400" cy="910" rx="40" ry="28" />
+            <ellipse cx="640" cy="870" rx="22" ry="15" />
+            <ellipse cx="820" cy="950" rx="48" ry="30" />
+          </g>
+          <circle cx="720" cy="1110" r="540" filter="url(#moonGrain)" fill="#fff" />
+        </g>
+
+        <!-- 屋塔房：原點在屋子底部中央，坐在月亮頂端 -->
+        <g class="house" transform="translate(720 576)">
+          <g filter="url(#wobble)" stroke="#2a2540" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+            <!-- 頂樓平台與欄杆 -->
+            <path d="M-170 0 Q0 -10 170 0 L166 10 Q0 2 -166 10 Z" fill="#cdbb95" />
+            <path d="M100 -2 V-44 M128 -1 V-44 M156 0 V-44 M92 -44 H164" fill="none" />
+            <!-- 晾衣繩 -->
+            <path class="clothesline" d="M62 -96 Q112 -78 160 -60" fill="none" stroke-width="1.6" />
+            <g class="laundry">
+              <path d="M92 -86 l14 4 -3 24 -16 -4 Z" fill="#e8a65a" />
+              <path d="M124 -75 l14 5 -4 18 -14 -5 Z" fill="#9fb6d8" />
+            </g>
+            <line x1="160" y1="-60" x2="160" y2="-2" />
+            <!-- 盆栽 -->
+            <path d="M-150 -2 l6 -24 h22 l6 24 Z" fill="#b8955a" />
+            <path d="M-133 -26 q-14 -26 -2 -44 M-133 -26 q10 -22 22 -30 M-133 -26 q-4 -18 -16 -24" fill="none" stroke="#4f6b4a" />
+            <!-- 煙囪 -->
+            <path d="M38 -196 h22 v52 h-22 Z" fill="#8f6d55" />
+            <!-- 屋身 -->
+            <path d="M-92 -2 V-128 H72 V-2 Z" fill="#f4ead6" />
+            <!-- 屋頂：同 logo 的「A」 -->
+            <path d="M-116 -124 L-10 -214 L96 -124 Z" fill="#3a3552" />
+            <path d="M-60 -160 H40" stroke="#5b5478" stroke-width="2" />
+            <!-- 閣樓圓窗（鏡頭推進的目標） -->
+            <circle class="win win--attic" cx="-10" cy="-176" r="13" fill="#262a46" />
+            <!-- 窗與門 -->
+            <rect class="win" x="-76" y="-108" width="38" height="32" rx="2" fill="#262a46" />
+            <rect class="win" x="24" y="-108" width="34" height="32" rx="2" fill="#262a46" />
+            <path d="M-57 -108 v32 M-76 -92 h38 M41 -108 v32 M24 -92 h34" fill="none" stroke-width="1.6" />
+            <path d="M-24 -2 V-60 Q-9 -74 6 -60 V-2 Z" fill="#8f6d55" />
+            <circle cx="0" cy="-30" r="1.8" fill="#2a2540" />
+          </g>
+          <!-- 屋頂上的貓 -->
+          <g class="cat" transform="translate(-74 -150)">
+            <path d="M0 0 c-2 -10 2 -18 8 -20 l2 -7 4 6 h4 l4 -6 1 8 c5 4 5 12 2 19 Z" fill="#1f1b2e" />
+            <path class="cat__tail" d="M1 -1 q-14 2 -16 -10 q-1 -6 4 -7" fill="none" stroke="#1f1b2e" stroke-width="3" stroke-linecap="round" />
+          </g>
+          <!-- 煙 -->
+          <g class="smoke" fill="#f3e9d2">
+            <circle cx="49" cy="-206" r="7" />
+            <circle cx="49" cy="-206" r="9" />
+            <circle cx="49" cy="-206" r="11" />
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <!-- 開場：品牌線條 logo -->
+    <div class="hero__logo" aria-hidden="true">
+      <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path class="draw" d="M165.8 76.1 A70 70 0 1 1 118.1 32.4" />
+        <path class="draw" d="M68 142 L100 60 L132 142" />
+        <path class="draw" d="M80 112 H120" />
+        <path class="draw" d="M92 80 H108" />
+      </svg>
+      <span class="hero__logotype">ATTIC ART</span>
+    </div>
+
+    <div class="hero__copy">
+      <p class="eyebrow hero__eyebrow">Drawing on the moon</p>
+      <h1 id="hero-title" class="hero__title">月亮上的屋塔房</h1>
+      <p class="hero__lede">在皎潔明亮的月光下，畫畫。</p>
+      <a class="hero__cue" href="#about">
+        <span>往下滑，走進屋裡</span>
+        <svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="20" rx="6" /><line class="hero__cue-dot" x1="7" y1="6" x2="7" y2="9" stroke-linecap="round" /></svg>
+      </a>
+    </div>
+
+    <div class="hero__warm" aria-hidden="true"></div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    background:
+      radial-gradient(120% 70% at 50% 100%, #2b3466 0%, transparent 60%),
+      linear-gradient(180deg, var(--night-900) 0%, var(--night-800) 70%, #2a2f5a 100%);
+    color: var(--moon);
+  }
+  .hero__stage { position: relative; height: 100%; overflow: hidden; }
+  .hero__scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .stars circle { fill: #fff8e4; animation: twinkle 4s ease-in-out var(--d) infinite; }
+  .stars--near circle { fill: #ffe9b8; }
+  @keyframes twinkle { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.25; } }
+
+  .win { transition: fill 0.6s; }
+  .is-lit .win,
+  :global(html:not(.js-motion)) .win { fill: url(#windowLight); }
+
+  .cat__tail { transform-box: fill-box; transform-origin: 100% 0%; animation: tail 3.2s ease-in-out infinite; }
+  @keyframes tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
+
+  .smoke circle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: smoke 6s ease-out infinite; }
+  .smoke circle:nth-child(2) { animation-delay: 2s; }
+  .smoke circle:nth-child(3) { animation-delay: 4s; }
+  @keyframes smoke {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+    20% { opacity: 0.45; }
+    100% { opacity: 0; transform: translate(26px, -90px) scale(2.2); }
+  }
+
+  .laundry { transform-box: fill-box; transform-origin: 50% 0%; animation: sway 4s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(3deg); } }
+
+  .hero__logo {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    color: var(--logo);
+    pointer-events: none;
+    opacity: 0; /* 無動畫時不顯示，直接看到完整場景 */
+  }
+  .hero__logo svg { width: clamp(120px, 22vw, 200px); }
+  .hero__logotype { font-family: var(--font-latin); letter-spacing: 0.5em; font-size: 0.95rem; padding-left: 0.5em; }
+
+  .hero__copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: clamp(72px, 13vh, 140px);
+    padding: 0 var(--gutter);
+    text-align: center;
+  }
+  .hero__eyebrow { color: var(--amber-glow); opacity: 0.85; margin: 0 0 0.6rem; }
+  .hero__title {
+    font-size: clamp(2.6rem, 8vw, 5.6rem);
+    letter-spacing: 0.12em;
+    padding-left: 0.12em;
+    text-shadow: 0 0 40px rgba(243, 233, 210, 0.25);
+  }
+  .hero__lede { margin: 0.8rem 0 0; font-size: clamp(1rem, 2.2vw, 1.25rem); letter-spacing: 0.2em; opacity: 0.85; }
+
+  .hero__cue {
+    position: absolute;
+    left: 50%;
+    top: calc(100svh - clamp(72px, 13vh, 140px) - 64px);
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    color: var(--night-800);
+    white-space: nowrap;
+  }
+  .hero__cue-dot { animation: cue 1.8s ease-in-out infinite; }
+  @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(6px); opacity: 0; } 100% { opacity: 0; } }
+
+  .hero__warm { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
+
+  /* 有動畫時的開場初始狀態（由 motion.ts 接手） */
+  :global(.js-motion) .hero__copy > *,
+  :global(.js-motion) .hero__scene .scene { opacity: 0; }
+</style>
