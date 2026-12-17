@@ -192,7 +192,8 @@ function heroScroll(small: boolean, stacked: boolean): boolean {
       scrub: 0.8,
       pin: true,
       invalidateOnRefresh: true,
-      onUpdate: (self) => hero.classList.toggle('is-zooming', self.progress > 0.05),
+      // 紙雕陰影先在推進中段漸淡到 0（見下方 #hmLift），淡完才停用濾鏡：省效能、也避免高倍率下的濾鏡裁切框
+      onUpdate: (self) => hero.classList.toggle('is-zooming', self.progress > 0.52),
       onLeave: () => hero.classList.add('is-gone'),
       onEnterBack: () => hero.classList.remove('is-gone'),
     },
@@ -204,12 +205,11 @@ function heroScroll(small: boolean, stacked: boolean): boolean {
     tl.to(g, { y: -120 * depth, duration: 0.35, ease: 'none' }, 0);
   });
   // 起點寫死 1：開場期間它們被 CSS 隱藏，若讓 ScrollTrigger refresh 時去讀，會把 0 記成起點、開場後又被蓋回 0
-  tl.fromTo(
-    '.hero__scene .sparks, .hero__scene .cloud',
-    { autoAlpha: 1 },
-    { autoAlpha: 0, duration: 0.1, ease: 'none', immediateRender: false },
-    0.25,
-  );
+  // 星芒隨視差慢慢淡出；雲跟著鏡頭放大往外飄，晚一點、慢一點才淡掉
+  tl.fromTo('.hero__scene .sparks', { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4, ease: 'power1.in', immediateRender: false }, 0.08);
+  tl.fromTo('.hero__scene .cloud', { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4, ease: 'power1.in', immediateRender: false }, 0.3);
+  // hero 專用的紙雕投影：屋子放大到滿版前漸淡，之後 is-zooming 再關濾鏡就看不出切換
+  tl.to('#hmLift feDropShadow', { attr: { 'flood-opacity': 0 }, duration: 0.2, ease: 'sine.inOut' }, 0.3);
   tl.to('.scene-cam', { x: () => 720 - win().x, duration: 0.6, ease: 'sine.out' }, 0.1);
   tl.to('.scene-cam', { y: () => 450 - win().y, duration: 0.6, ease: 'sine.in' }, 0.1);
   tl.to('.hero__scene .scene', { scale: Z, svgOrigin: () => `${win().x} ${win().y}`, duration: 0.85, ease: 'power2.inOut' }, 0.1);

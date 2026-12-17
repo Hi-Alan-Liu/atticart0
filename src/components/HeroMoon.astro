@@ -461,6 +461,8 @@ const clouds = [
   .hero.is-gone *, .hero.is-gone *::before { animation-play-state: paused !important; }
   /* 推進期間關掉即時濾鏡（暖光蓋上前看不出差別），只做 transform 合成 */
   .hero.is-zooming .scene [filter] { filter: none; }
+  /* 高倍率時呼吸光暈會被合成成方形圖層、露出邊框；推進中停掉 */
+  .hero.is-zooming .win-halo, .hero.is-zooming .lamp-halo { animation: none; }
   .hero.is-zooming .scene { will-change: transform; pointer-events: none; }
 
   /* ---------- 開場 logo（壓紋線一律不隨縮放變粗） ---------- */
@@ -560,10 +562,16 @@ const clouds = [
   }
 
   /* 推進尾段：從圓窗中心擴散的暖金光（色票只在 #fff3d0 → pearl 之間） */
+  /* 窗光：邊緣柔和的圓形光，從窗中心擴散；放大到 1.4 倍時不透明區已蓋滿全畫面（方形底會在放大途中露出邊框） */
   .hero__warm {
     position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 50%, #fff3d0 0%, #f6ecd6 38%, var(--pearl) 72%);
+    left: 50%;
+    top: 50%;
+    width: 150vmax;
+    height: 150vmax;
+    margin: -75vmax 0 0 -75vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, #fff3d0 0%, #f6ecd6 30%, var(--pearl) 55%, var(--pearl) 80%, rgba(251, 249, 244, 0) 100%);
     opacity: 0;
     transform: scale(0.3);
     transform-origin: 50% 50%;
