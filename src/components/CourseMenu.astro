@@ -3,6 +3,7 @@ import { courseGroups, contact } from '../data/site';
 ---
 
 <section class="courses" id="courses" aria-labelledby="courses-title">
+  <svg class="paper-edge" viewBox="0 0 1440 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 V22 C120 6 240 6 360 20 S600 34 720 20 S960 4 1080 18 S1320 32 1440 16 V36 Z" /></svg>
   <div class="courses__inner">
     <header class="courses__head">
       <p class="eyebrow" data-reveal>Tonight's menu</p>
@@ -10,9 +11,9 @@ import { courseGroups, contact } from '../data/site';
       <p class="courses__intro" data-reveal>零基礎也歡迎。畫材、畫具、圍裙都幫你備好，帶著好心情來就可以。</p>
     </header>
 
-    <div class="menu">
+    <div class="menu" data-reveal>
       {courseGroups.map((g) => (
-        <section class="menu__group" data-reveal>
+        <section class="menu__group">
           <h3>
             {g.title}
             <span>{g.en}</span>
@@ -41,11 +42,11 @@ import { courseGroups, contact } from '../data/site';
 
     <aside class="booking" data-reveal>
       <div>
-        <h3>預約方式</h3>
+        <h3><svg class="booking__spark" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0 -10 Q0 0 10 0 Q0 0 0 10 Q0 0 -10 0 Q0 0 0 -10 Z" fill="url(#foil)" /></svg>預約方式</h3>
         <p>私訊 Facebook 或 Instagram 告訴我們想上的課程與日期。珍珠系列可預約時段為週三至週日 13:30–20:30，請於上課前 3 天完成付款。</p>
       </div>
       <div class="booking__actions">
-        <a class="btn btn--amber" href="https://m.me/ATTICART0" target="_blank" rel="noopener">FB 私訊預約</a>
+        <a class="btn btn--gold" href="https://m.me/ATTICART0" target="_blank" rel="noopener">FB 私訊預約</a>
         <a class="btn" href="https://ig.me/m/atticart0" target="_blank" rel="noopener">IG 私訊預約</a>
         <a class="btn" href={contact.phoneHref}>電話 {contact.phone}</a>
       </div>
@@ -54,16 +55,47 @@ import { courseGroups, contact } from '../data/site';
 </section>
 
 <style>
-  .courses { background: var(--paper); padding: clamp(96px, 12vw, 160px) var(--gutter); }
+  .courses {
+    --edge-fill: var(--ivory);
+    position: relative;
+    z-index: 1;
+    background: var(--ivory);
+    padding: clamp(96px, 12vw, 160px) var(--gutter);
+  }
   .courses__inner { max-width: 1120px; margin: 0 auto; }
   .courses__head { text-align: center; }
-  .courses__intro { color: var(--ink-soft); margin: 1.2rem auto 0; max-width: 32em; }
+  .courses__intro { color: var(--text-muted); margin: 1.2rem auto 0; max-width: 32em; }
 
+  /* 菜單卡：白紙浮起、內緣雙金線 */
   .menu {
+    position: relative;
     margin-top: clamp(48px, 6vw, 80px);
+    background: var(--white);
+    border-radius: 6px;
+    box-shadow: var(--paper-shadow);
+    padding: clamp(36px, 5vw, 64px) clamp(22px, 4vw, 56px);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: clamp(32px, 4vw, 56px);
+  }
+  .menu::before, .menu::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+  }
+  .menu::before { inset: 12px; }
+  .menu::after { inset: 16px; border-color: var(--hairline-soft); }
+  .menu__group { position: relative; }
+  .menu__group + .menu__group::before {
+    content: '';
+    position: absolute;
+    left: calc(-0.5 * clamp(32px, 4vw, 56px));
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--hairline) 15%, var(--hairline) 85%, transparent);
   }
   .menu__group h3 {
     display: flex;
@@ -71,45 +103,69 @@ import { courseGroups, contact } from '../data/site';
     align-items: baseline;
     font-size: 1.5rem;
     padding-bottom: 12px;
-    border-bottom: 2px solid var(--ink);
+    color: var(--text);
+    background: linear-gradient(90deg, var(--gold), var(--gold-light) 50%, var(--gold)) bottom / 100% 1px no-repeat;
   }
-  .menu__group h3 span { font-family: var(--font-latin); font-style: italic; font-size: 0.95rem; color: var(--champagne); }
+  .menu__group h3 span { font-family: var(--font-latin); font-style: italic; font-size: 0.95rem; color: var(--gold-ink); }
   .menu__group ul { list-style: none; margin: 0; padding: 0; }
-  .menu__group li { padding: 18px 0; border-bottom: 1px dashed rgba(46, 42, 51, 0.18); }
+  .menu__group li { padding: 18px 0; border-bottom: 1px solid var(--linen); }
+  .menu__group li:last-child { border-bottom: 0; }
   .menu__row { display: flex; align-items: baseline; gap: 8px; }
-  .menu__name { font-weight: 600; }
-  .menu__dots { flex: 1; border-bottom: 1px dotted var(--wood); transform: translateY(-4px); min-width: 16px; }
-  .menu__price { font-family: var(--font-latin); white-space: nowrap; color: var(--ink); }
-  .menu__note { margin: 4px 0 0; font-size: 0.88rem; color: var(--ink-soft); line-height: 1.6; }
+  .menu__name { font-weight: 600; color: var(--text); }
+  .menu__dots {
+    flex: 1;
+    min-width: 16px;
+    height: 2px;
+    transform: translateY(-4px);
+    background: radial-gradient(circle, var(--gold) 0.9px, transparent 1.3px) 0 50% / 6px 2px repeat-x;
+  }
+  .menu__price { font-family: var(--font-latin); white-space: nowrap; color: var(--text); font-weight: 500; }
+  .menu__note { margin: 4px 0 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
   .menu__tag {
     font-style: normal;
     font-size: 0.7rem;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.14em;
     margin-left: 8px;
-    padding: 2px 8px;
+    padding: 1px 9px;
     border-radius: 999px;
-    background: var(--amber);
-    color: var(--night-900);
+    border: 1px solid var(--gold);
+    background: var(--champagne-light);
+    color: var(--gold-ink);
+    font-weight: 600;
     vertical-align: 2px;
+    white-space: nowrap;
   }
 
+  /* 預約卡：象牙底上的一張浮起白紙，頂端燙金線 */
   .booking {
-    margin-top: clamp(48px, 6vw, 80px);
+    position: relative;
+    margin-top: clamp(32px, 4vw, 48px);
     padding: clamp(24px, 4vw, 40px);
-    border-radius: 20px;
-    background: var(--night-800);
-    color: var(--moon);
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--white), #fffcf5);
+    box-shadow: var(--paper-shadow-sm);
+    color: var(--text);
     display: grid;
     grid-template-columns: 1.2fr 1fr;
     gap: 24px 40px;
     align-items: center;
+    overflow: hidden;
   }
-  .booking h3 { font-size: 1.5rem; }
-  .booking p { margin: 0.6rem 0 0; opacity: 0.85; font-size: 0.95rem; }
+  .booking::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: var(--foil);
+  }
+  .booking h3 { font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+  .booking__spark { width: 18px; height: 18px; flex: none; }
+  .booking p { margin: 0.6rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
   .booking__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
 
   @media (max-width: 900px) {
     .menu { grid-template-columns: 1fr; }
+    .menu__group + .menu__group::before { left: 8px; right: 8px; top: calc(-0.5 * clamp(32px, 4vw, 56px)); bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, transparent, var(--hairline) 15%, var(--hairline) 85%, transparent); }
     .booking { grid-template-columns: 1fr; }
     .booking__actions { justify-content: flex-start; }
   }

@@ -8,9 +8,11 @@ import CourseMenu from '../components/CourseMenu.astro';
 import MoonShop from '../components/MoonShop.astro';
 import SpaceDawn from '../components/SpaceDawn.astro';
 import GoodnightFooter from '../components/GoodnightFooter.astro';
+import SeoJsonLd from '../components/SeoJsonLd.astro';
 ---
 
 <Base>
+  <SeoJsonLd slot="head" />
   <SiteNav />
   <main>
     <HeroMoon />

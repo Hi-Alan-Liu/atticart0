@@ -1,5 +1,19 @@
 ---
 import { philosophy } from '../data/site';
+
+// 顏料池 [cx, cy, r, 顏色]：柔化的粉彩，其中一格為金箔
+const wells: [number, number, number, string][] = [
+  [194, 76, 12, '#e9bf94'],
+  [238, 72, 11, '#a9bad3'],
+  [274, 100, 10, '#dcaaa6'],
+  [276, 142, 10, 'foil'],
+  [172, 184, 11, '#b5c6a6'],
+  [218, 196, 11, '#cdbfe0'],
+];
+// 星芒 [x, y, 半徑]
+const sparks: [number, number, number][] = [
+  [96, 92, 13], [332, 40, 9], [376, 168, 6], [300, 216, 7], [140, 30, 5],
+];
 ---
 
 <section class="about" id="about" aria-labelledby="about-title">
@@ -13,27 +27,53 @@ import { philosophy } from '../data/site';
       </p>
     </div>
 
-    <!-- 「藝術餐桌」：調色盤當盤子，畫筆與刮刀當餐具 -->
-    <svg class="about__table" viewBox="0 0 420 260" aria-hidden="true" data-reveal>
-      <ellipse cx="210" cy="236" rx="190" ry="14" fill="#e3d6bd" />
-      <g stroke="#2e2a33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M110 120 c0 -58 54 -92 110 -84 c62 8 96 56 86 104 c-6 30 -40 26 -52 46 c-14 24 -40 40 -76 36 c-46 -6 -68 -50 -68 -102 Z" fill="#f4ead6" />
-        <ellipse cx="148" cy="116" rx="14" ry="11" fill="#f7f2e8" />
+    <!-- 「藝術餐桌」：白色紙雕的調色盤當盤子，畫筆與刮刀當餐具，金箔點綴 -->
+    <svg class="about__table" viewBox="0 0 420 300" aria-hidden="true" data-reveal>
+      <!-- 壓凹的月盤（呼應 logo 的圓） -->
+      <circle cx="214" cy="142" r="128" fill="#fffdf8" filter="url(#paperDeboss)" />
+      <!-- 桌面投影 -->
+      <ellipse cx="214" cy="270" rx="178" ry="12" fill="#e9dfcb" opacity="0.7" />
+
+      <!-- 調色盤：浮起的白紙 -->
+      <g filter="url(#paperLift)">
+        <path d="M110 128 c0 -60 56 -96 114 -88 c64 9 100 58 90 108 c-6 31 -42 27 -54 48 c-14 25 -42 42 -80 38 c-48 -6 -70 -52 -70 -106 Z" fill="#ffffff" />
       </g>
+      <!-- 拇指孔：壓凹 -->
+      <ellipse cx="150" cy="124" rx="15" ry="12" fill="#f3ede1" filter="url(#paperDeboss)" />
+
+      <!-- 顏料：壓凹的小池裡放柔和色，一格是金箔 -->
       <g class="about__paint">
-        <circle cx="190" cy="74" r="13" fill="#e8a65a" />
-        <circle cx="234" cy="70" r="12" fill="#3a5a8c" />
-        <circle cx="270" cy="96" r="11" fill="#c56b6b" />
-        <circle cx="272" cy="136" r="10" fill="#f3e9d2" stroke="#d8c8a6" />
-        <circle cx="168" cy="178" r="11" fill="#6f8f5e" />
-        <circle cx="212" cy="190" r="12" fill="#1b2140" />
+        {wells.map(([cx, cy, r, c]) => (
+          <g>
+            <circle cx={cx} cy={cy} r={r + 4} fill="#fbf7ef" filter="url(#paperDeboss)" />
+            {c === 'foil'
+              ? <circle cx={cx} cy={cy} r={r} fill="url(#foil)" filter="url(#foilGrain)" />
+              : <circle cx={cx} cy={cy} r={r} fill={c} />}
+            <circle cx={cx - r * 0.35} cy={cy - r * 0.38} r={r * 0.28} fill="#fff" opacity="0.55" />
+          </g>
+        ))}
       </g>
-      <g stroke="#2e2a33" stroke-width="2" stroke-linecap="round">
-        <path d="M58 60 L84 210" />
-        <path d="M54 40 q4 -16 8 0 l-2 22 h-4 Z" fill="#2e2a33" />
-        <path d="M78 176 l8 -1 2 34 -6 1 Z" fill="#b8955a" />
-        <path d="M352 52 l10 64 -8 2 Z" fill="#cfd3da" />
-        <path d="M356 118 L366 210" stroke-width="5" stroke="#8f6d55" />
+
+      <!-- 畫筆：白色筆桿、金箔金屬環、沾了金箔的筆尖 -->
+      <g filter="url(#paperLift)">
+        <path d="M60 66 L88 236 l-7 1 L54 68 Z" fill="#ffffff" />
+        <path d="M58 44 q5 -22 10 0 l-3 24 h-5 Z" fill="url(#foil)" filter="url(#foilGrain)" />
+        <path d="M54 68 l11 -1 1 8 -11 1 Z" fill="url(#foil)" />
+      </g>
+      <!-- 刮刀：白刀面、金箔刀柄 -->
+      <g filter="url(#paperLift)">
+        <path d="M354 50 q10 30 12 66 l-10 2 q-6 -34 -2 -68 Z" fill="#ffffff" />
+        <path d="M357 118 l9 -1 l8 118 l-9 1 Z" fill="url(#foil)" filter="url(#foilGrain)" />
+      </g>
+
+      <!-- 金箔星芒 -->
+      <g fill="url(#foil)" class="about__sparks">
+        {sparks.map(([x, y, r]) => (
+          <path transform={`translate(${x} ${y})`} d={`M0 ${-r} Q0 0 ${r} 0 Q0 0 0 ${r} Q0 0 ${-r} 0 Q0 0 0 ${-r} Z`} />
+        ))}
+        <circle cx="112" cy="40" r="3" />
+        <circle cx="318" cy="246" r="2.4" />
+        <circle cx="96" cy="250" r="2" />
       </g>
     </svg>
 
@@ -50,16 +90,19 @@ import { philosophy } from '../data/site';
 
 <style>
   .about {
-    background: var(--paper);
+    background: var(--pearl);
     padding: clamp(96px, 14vw, 180px) var(--gutter);
     position: relative;
+    overflow: hidden;
   }
+  /* 極淡的紙纖維與一抹暖光 */
   .about::before {
     content: '';
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(120, 96, 60, 0.07) 1px, transparent 1px);
-    background-size: 5px 5px;
+    background:
+      radial-gradient(60% 50% at 78% 38%, rgba(236, 212, 150, 0.16), transparent 70%),
+      radial-gradient(rgba(154, 118, 40, 0.05) 1px, transparent 1px) 0 0 / 6px 6px;
     pointer-events: none;
   }
   .about__inner {
@@ -71,12 +114,44 @@ import { philosophy } from '../data/site';
     gap: clamp(40px, 6vw, 96px) clamp(32px, 6vw, 80px);
     align-items: center;
   }
-  .about__intro { color: var(--ink-soft); margin: 1.6rem 0 0; max-width: 30em; }
-  .about__table { width: 100%; max-width: 460px; justify-self: center; }
-  .about__list { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-  .about__list li { border-top: 1px solid var(--wood); padding-top: 18px; }
-  .about__list p { margin: 0; font-family: var(--font-hand); font-size: 1.15rem; line-height: 1.75; }
-  .about__num { font-family: var(--font-latin); font-style: italic; color: var(--champagne); }
+  .about__intro { color: var(--text-muted); margin: 1.6rem 0 0; max-width: 30em; }
+  .about__table { width: 100%; max-width: 480px; justify-self: center; overflow: visible; }
+  .about__list {
+    grid-column: 1 / -1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .about__list li {
+    position: relative;
+    background: var(--white);
+    border-radius: 4px;
+    padding: 28px 26px 26px;
+    box-shadow: var(--paper-shadow-sm);
+  }
+  /* 卡片內緣的金色細框，像燙金邊 */
+  .about__list li::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid var(--hairline-soft);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .about__list p { margin: 10px 0 0; font-family: var(--font-hand); font-size: 1.12rem; line-height: 1.75; color: var(--text); }
+  .about__num {
+    font-family: var(--font-latin);
+    font-style: italic;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--gold-ink);
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .about__num { background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  }
 
   @media (max-width: 820px) {
     .about__inner { grid-template-columns: 1fr; }

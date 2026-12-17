@@ -22,15 +22,20 @@ export const philosophy = [
   '我們的角色是藝術引導，帶著你自由且輕鬆地勾勒出屬於自己的畫面。',
 ];
 
-// 作品：目前為示意畫作（CSS 生成），待工作室提供高解析作品照後替換 image 欄位。
-export const works = [
-  { title: '隆河星夜', medium: '立體夜燈 · 壓克力', hue: 'starry' },
-  { title: '珍珠月亮', medium: '珍珠寶石繪畫', hue: 'pearl' },
-  { title: '海洋美感', medium: '珍珠 · 樹脂設計', hue: 'ocean' },
-  { title: '森林小樹圈', medium: '乾燥花 · 苔蘚', hue: 'forest' },
-  { title: '玻璃花盅', medium: '花語夜燈', hue: 'bloom' },
-  { title: '月球燈', medium: '3D 列印塗裝', hue: 'lunar' },
-] as const;
+// 作品：照片取自工作室自己的舊官網（site123）與 Pinkoi 商品頁（2026-12），檔案在 src/assets/works/。
+// image 為檔名；說明只寫來源頁面上寫明的內容。之後拿到原檔可直接同名替換。
+export type Work = { title: string; medium: string; image: string; alt: string };
+export const works: Work[] = [
+  { title: '梵谷星夜立體夜燈', medium: '立體名畫系列 · 紙、LED、木框', image: 'starry-night-lamp.jpg', alt: '白色木框中的梵谷《星夜》立體夜燈，漩渦星空點著暖黃 LED 小燈，前方有立體的柏樹與小村莊' },
+  { title: '隆河的星夜', medium: '燈畫課程作品', image: 'rhone-starry-night-lamp.jpg', alt: '白框燈畫：梵谷《隆河的星夜》，河面金黃倒影亮著小燈，右下角站著一對立體小人偶' },
+  { title: '珍珠寶石月亮', medium: '珍珠系列繪畫課程', image: 'pearl-moon-painting.jpg', alt: '圓形白色月亮肌理畫，中間一道粉藍珍珠光澤的裂紋，靠在白紗前' },
+  { title: '珍珠海洋美感', medium: '珍珠系列設計課程', image: 'pearl-ocean-design.jpg', alt: '方形海洋主題畫板，湖水藍與粉色漸層上斜放貝殼、珍珠與海星' },
+  { title: '森林系小樹圈', medium: '碎葉 · 樹枝手作掛飾', image: 'forest-wreath.jpg', alt: '米白畫布上用柏葉、樹枝與乾燥小花圍成的花圈，中間木片手寫 Welcome' },
+  { title: '春來福到', medium: '立體花藝春聯', image: 'spring-floral-couplet.jpg', alt: '紅邊菱形春聯，苔綠底上是金色立體「春」字，旁邊點綴金葉與乾燥花' },
+  { title: '飛天彩虹獨角獸', medium: '流動公仔系列', image: 'rainbow-unicorn.jpg', alt: '白色獨角獸公仔，身上流動的彩虹色紋路，金色獨角與尾巴，背上一對白色翅膀' },
+  { title: '絨毛兔兔花束', medium: '森林系畢業花束', image: 'bunny-bouquet.jpg', alt: '白色包裝紙中的森林系花束，中央一隻戴畢業帽的白色絨毛兔，周圍是雛菊與綠葉' },
+  { title: '馬戲團聖誕樹', medium: '聖誕花藝課程', image: 'circus-christmas-tree.jpg', alt: '綴滿金色鈴鐺、紅果與木片層架的小聖誕樹，背景是紅色布幕' },
+];
 
 export type Course = {
   name: string;
@@ -70,30 +75,34 @@ export const courseGroups: { title: string; en: string; items: Course[] }[] = [
   },
 ];
 
-// 主打商品：僅列入 2026-12 查核時仍在 Pinkoi 上架的商品。
-export const products = [
+// 主打商品：僅列入 2026-12 查核時仍在 Pinkoi 上架的商品。照片取自各商品的 Pinkoi 商品頁（src/assets/products/）。
+export type Product = { name: string; desc: string; price: string; href: string; image: string; alt: string };
+export const products: Product[] = [
   {
     name: '梵谷星夜立體夜燈',
     desc: '20 × 25 cm · Pinkoi 獨賣 · 接單製作',
     price: 'NT$2,980',
     href: pinkoi('2kfCHbce'),
-    art: 'lamp',
+    image: 'starry-night-lamp.jpg',
+    alt: '白色木框中的梵谷《星夜》立體夜燈，星空與月亮亮著暖黃小燈',
   },
   {
     name: '《隆河星夜》夜燈繪畫課',
     desc: '想自己畫一盞？來屋塔房上課',
     price: 'NT$2,980 / 人',
     href: pinkoi('JQVLdYUk'),
-    art: 'class',
+    image: 'rhone-lamp-class.jpg',
+    alt: '深色木框燈畫：梵谷《隆河的星夜》，河面金黃燈影與一對立體小人偶',
   },
   {
     name: '絨毛兔兔森林系花束',
     desc: '畢業 · 生日 · 送給重要的人',
     price: 'NT$1,980',
     href: pinkoi('KxtpFAg6'),
-    art: 'bouquet',
+    image: 'bunny-bouquet.jpg',
+    alt: '白色包裝的森林系花束，中央是戴畢業帽的絨毛兔',
   },
-] as const;
+];
 
 export const clients = [
   '漢神巨蛋', '京城建設', '晶英國際行館', 'VOLVO', '三商美邦人壽', '高雄市文化局',

@@ -1,13 +1,17 @@
 ---
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; image?: string; imageAlt?: string }
 const {
-  title = '月亮上的屋塔房 ATTIC ART｜在月光下畫畫',
-  description = '高雄新興區的手作畫室。壓克力、珍珠月亮繪畫、星夜夜燈與 3D 數位課程，企業包場與場地租借。Drawing on the moon.',
+  title = '月亮上的屋塔房 ATTIC ART｜高雄手作畫室・繪畫體驗課',
+  description = '高雄新興區的手作畫室，在月光下畫畫。壓克力與油畫單堂體驗、珍珠月亮繪畫、梵谷星夜夜燈課、兒童與成人常態美術、3DS MAX／ZBrush 數位課程，也提供企業包場、外派授課與場地租借。',
+  image = 'og-image.png',
+  imageAlt = '月亮上的屋塔房：白色紙雕彎月上的童話尖塔小屋，灑滿金箔星芒',
 } = Astro.props;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const favicon = `${base}favicon.svg`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}${image}`, Astro.site).href;
 ---
 <!doctype html>
 <html lang="zh-Hant-TW">
@@ -16,11 +20,36 @@ const favicon = `${base}favicon.svg`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0f1330" />
+    <meta name="theme-color" content="#fbf9f4" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+
+    <!-- 社群分享（Facebook / LINE / IG 連結預覽） -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:site_name" content="月亮上的屋塔房 ATTIC ART" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- 在地搜尋 -->
+    <meta name="geo.region" content="TW-KHH" />
+    <meta name="geo.placename" content="高雄市新興區" />
+    <meta name="geo.position" content="22.6297922;120.3073396" />
+    <meta name="ICBM" content="22.6297922, 120.3073396" />
+
     <link rel="icon" type="image/svg+xml" href={favicon} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <slot name="head" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -38,6 +67,41 @@ const favicon = `${base}favicon.svg`;
     </script>
   </head>
   <body>
+    <!-- 全站共用的 SVG 定義：金箔與紙雕陰影。任何 inline SVG 都可用 url(#foil) 等引用 -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#a8822f" />
+          <stop offset="0.22" stop-color="#e9cf86" />
+          <stop offset="0.38" stop-color="#c9a24a" />
+          <stop offset="0.52" stop-color="#fff0c2" />
+          <stop offset="0.68" stop-color="#c39a40" />
+          <stop offset="0.84" stop-color="#ecd496" />
+          <stop offset="1" stop-color="#a07a2c" />
+        </linearGradient>
+        <!-- 金箔斑駁紋理：疊在 url(#foil) 填色上 -->
+        <filter id="foilGrain" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="n" />
+          <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.8  0 0 0 0.9 -0.35" result="spark" />
+          <feComposite in="spark" in2="SourceGraphic" operator="in" result="sparkIn" />
+          <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="sparkIn" /></feMerge>
+        </filter>
+        <!-- 紙雕浮起：白色形狀的柔和投影 -->
+        <filter id="paperLift" x="-60%" y="-60%" width="220%" height="240%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#6e5a32" flood-opacity="0.16" />
+          <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#6e5a32" flood-opacity="0.12" />
+        </filter>
+        <!-- 紙雕壓凹：像 logo 一樣的內陰影 -->
+        <filter id="paperDeboss" x="-10%" y="-10%" width="120%" height="120%">
+          <feOffset dx="-3" dy="4" in="SourceAlpha" result="o" />
+          <feGaussianBlur in="o" stdDeviation="4" result="b" />
+          <feComposite in="SourceAlpha" in2="b" operator="out" result="inner" />
+          <feFlood flood-color="#6e5a32" flood-opacity="0.28" />
+          <feComposite in2="inner" operator="in" result="shadow" />
+          <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="shadow" /></feMerge>
+        </filter>
+      </defs>
+    </svg>
     <slot />
   </body>
 </html>

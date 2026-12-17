@@ -1,132 +1,376 @@
 ---
-// Hero：線條 logo 自己畫出來 → 長成大月亮上的屋塔房 → 捲動時鏡頭推進閣樓圓窗。
-// 插畫目前以 SVG 手刻作為原型；正式版會換成工作室手繪的分層圖（保留相同的 id / class 即可沿用動畫）。
+// Hero：真實 logo（紙雕壓紋 C 月 + 尖塔屋 + 金箔星芒）先「壓印」出來 →
+// C 長成巨大的白色紙雕月亮、尖塔屋展開成童話小屋 → 捲動時鏡頭推進閣樓圓窗。
+// logo 幾何取自 docs/brand/logo-original.png（883×883）實測座標。
 
-// 固定亂數種子，讓星空每次建置都長得一樣
+// ---------- 小工具 ----------
+const f = (n: number) => +n.toFixed(1);
+
+/** 星芒多邊形：tips 為每支光芒長度（由正上方順時針），inner 為凹點半徑 */
+const star = (cx: number, cy: number, tips: number[], inner: number, rot = 0) => {
+  const n = tips.length;
+  const pts: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = ((rot + (i * 360) / n - 90) * Math.PI) / 180;
+    const b = ((rot + ((i + 0.5) * 360) / n - 90) * Math.PI) / 180;
+    pts.push(`${f(cx + tips[i] * Math.cos(a))} ${f(cy + tips[i] * Math.sin(a))}`);
+    pts.push(`${f(cx + inner * Math.cos(b))} ${f(cy + inner * Math.sin(b))}`);
+  }
+  return `M${pts.join(' L')} Z`;
+};
+const pentagon = (cx: number, cy: number, r: number, rot = 0) =>
+  `M${Array.from({ length: 5 }, (_, i) => {
+    const a = ((rot + i * 72 - 90) * Math.PI) / 180;
+    return `${f(cx + r * Math.cos(a))} ${f(cy + r * Math.sin(a))}`;
+  }).join(' L')} Z`;
+/** 鏤空星芒：一圈放射短線 */
+const hollow = (cx: number, cy: number, r0: number, lens: number[]) =>
+  lens
+    .map((l, i) => {
+      const a = ((i * 360) / lens.length - 90) * (Math.PI / 180);
+      return `M${f(cx + r0 * Math.cos(a))} ${f(cy + r0 * Math.sin(a))} L${f(cx + l * Math.cos(a))} ${f(cy + l * Math.sin(a))}`;
+    })
+    .join(' ');
+const arc = (cx: number, cy: number, r: number, a0: number, a1: number) => {
+  const p = (a: number) => `${f(cx + r * Math.cos((a * Math.PI) / 180))} ${f(cy + r * Math.sin((a * Math.PI) / 180))}`;
+  const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+  return `M${p(a0)} A${r} ${r} 0 ${large} 1 ${p(a1)}`;
+};
+
+// ---------- logo（883 座標系）----------
+// C 月：圓心 (433,422) r 336，開口在右側：上端約 -47.5°（1 點鐘）、下端約 28°（4 點鐘）
+const LOGO = { cx: 433, cy: 422, r: 336, a0: 28, a1: 312.5 };
+const logoRing = arc(LOGO.cx, LOGO.cy, LOGO.r, LOGO.a0, LOGO.a1);
+// 尖塔屋的壓紋線：A 形尖頂 + 橫槓 + 左高柱 / 右矮塊（中間門縫）
+const logoHouse = [
+  'M469 263 L363 534 L363 748', // A 左斜邊接左牆
+  'M473 282 L578 568', // A 右斜邊
+  'M406 491 H540', // A 的橫槓
+  'M395 530 H475', // 左柱頂
+  'M465 545 V752', // 門縫
+  'M486 571 H575', // 右塊頂
+  'M583 588 V724', // 右牆
+];
+// 金箔：沿 C 左外緣由上而下
+const logoSparks = [
+  { d: pentagon(186, 208, 10, 8), k: 'fleck' },
+  { d: star(138, 282, [70, 36, 58, 36, 70, 36, 50, 36], 8.5), k: 'star' },
+  { d: hollow(86, 355, 10, [28, 17, 23, 17, 27, 17, 23, 17]), k: 'hollow' },
+  { d: pentagon(177, 395, 7.5, 20), k: 'fleck' },
+  { d: star(31, 477, [36, 28, 34, 28, 36, 28, 34, 28], 7), k: 'star' },
+  { d: pentagon(143, 522, 8, -10), k: 'fleck' },
+  { d: pentagon(182, 558, 4.5), k: 'fleck' },
+  { d: star(251, 622, [27, 23, 27, 23], 8.5, 32), k: 'star' },
+  { d: star(403, 719, [18, 14, 18, 14], 4.6), k: 'star' },
+  { d: star(373, 760, [29, 24, 27, 24], 7), k: 'star' },
+];
+
+// ---------- 場景（1440×900）----------
+// 月亮 = logo 的 C 放大：圓心 (720,1210) r 570，比例 k = 570/336
+const MOON = { cx: 720, cy: 1230, r: 570 };
+const K = MOON.r / LOGO.r;
+const moonRing = arc(MOON.cx, MOON.cy, MOON.r, LOGO.a0, LOGO.a1);
+const onMoon = (deg: number, r: number) => {
+  const a = (deg * Math.PI) / 180;
+  return [MOON.cx + r * Math.cos(a), MOON.cy + r * Math.sin(a)] as const;
+};
+// 月亮左緣的金箔軌跡（呼應 logo 的排列）
+const rim = (() => {
+  const out: { d: string; k: string }[] = [];
+  const add = (deg: number, r: number, make: (x: number, y: number) => string, k = 'star') => {
+    const [x, y] = onMoon(deg, r);
+    out.push({ d: make(x, y), k });
+  };
+  add(-146, 640, (x, y) => star(x, y, [30, 22, 30, 22, 30, 22, 30, 22], 4));
+  add(-140, 622, (x, y) => hollow(x, y, 7, [22, 12, 18, 12, 22, 12, 18, 12]), 'hollow');
+  add(-133, 598, (x, y) => star(x, y, [62, 28, 50, 28, 62, 28, 44, 28], 5));
+  add(-126, 556, (x, y) => pentagon(x, y, 8, 10), 'fleck');
+  add(-119, 604, (x, y) => pentagon(x, y, 6, -12), 'fleck');
+  add(-111, 588, (x, y) => star(x, y, [20, 16, 20, 16], 4.5, 28));
+  add(-104, 626, (x, y) => pentagon(x, y, 5), 'fleck');
+  add(-98, 610, (x, y) => star(x, y, [15, 11, 15, 11], 3));
+  add(-58, 600, (x, y) => star(x, y, [18, 14, 18, 14], 3.6));
+  add(-52, 630, (x, y) => star(x, y, [26, 21, 25, 21], 4.6));
+  add(-62, 638, (x, y) => pentagon(x, y, 5), 'fleck');
+  return out;
+})();
+
+// 金箔星空：固定亂數種子，讓每次建置都一樣
 let seed = 20261218;
-const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const inTitle = (x: number, y: number) => x > 380 && x < 1060 && y > 70 && y < 330;
+const sky = (count: number, sMin: number, sMax: number, avoid: boolean) => {
+  const list: { x: number; y: number; s: number; d: number; four: boolean }[] = [];
+  while (list.length < count) {
+    const x = rand() * 1440;
+    const y = 90 + rand() * 640;
+    const s = sMin + rand() * (sMax - sMin);
+    const d = rand() * 5;
+    const four = rand() > 0.35;
+    if (avoid && inTitle(x, y)) continue;
+    // 不壓到月亮
+    if (Math.hypot(x - MOON.cx, y - MOON.cy) < MOON.r + 30) continue;
+    list.push({ x: f(x), y: f(y), s: +s.toFixed(2), d: +d.toFixed(2), four });
+  }
+  return list;
+};
+const sparks = { far: sky(46, 0.28, 0.5, false), mid: sky(26, 0.5, 0.85, true), near: sky(9, 0.9, 1.4, true) };
 
-const layer = (count: number, rMin: number, rMax: number) =>
-  Array.from({ length: count }, () => ({
-    x: +(rand() * 1440).toFixed(1),
-    y: +(rand() * 760).toFixed(1),
-    r: +(rMin + rand() * (rMax - rMin)).toFixed(2),
-    d: +(rand() * 5).toFixed(2),
-  }));
+// 紙雕雲：幾個圓 + 平底，整組套 paperLift
+const cloud = (x: number, y: number, w: number) => {
+  const h = w * 0.2;
+  return {
+    rect: { x: f(x - w / 2), y: f(y - h), w: f(w), h: f(h), r: f(h / 2) },
+    circles: [
+      [x - w * 0.26, y - h * 0.9, w * 0.17],
+      [x - w * 0.02, y - h * 1.5, w * 0.24],
+      [x + w * 0.24, y - h * 1.0, w * 0.18],
+    ].map(([cx, cy, r]) => ({ cx: f(cx), cy: f(cy), r: f(r) })),
+  };
+};
+const clouds = [
+  { c: cloud(255, 470, 250), back: cloud(300, 440, 200), cls: 'cloud--l', depth: 0.25 },
+  { c: cloud(1185, 360, 230), back: cloud(1140, 330, 170), cls: 'cloud--r', depth: 0.3 },
+  { c: cloud(565, 560, 104), back: null, cls: 'cloud--sl', depth: 0.45 },
+  { c: cloud(905, 520, 116), back: null, cls: 'cloud--sr', depth: 0.4 },
+];
 
-const stars = { far: layer(110, 0.6, 1.2), mid: layer(55, 1, 1.8), near: layer(18, 1.6, 2.6) };
+// 閣樓圓窗：屋子原點 (720, 660)、縮放 1.15，圓窗在 (-6,-112) → SVG (713.1, 531.2)；motion.ts 的 svgOrigin 要同步
+const HOUSE = { x: 720, y: MOON.cy - MOON.r, s: 1.15 };
 ---
 
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="hero__stage">
     <svg class="hero__scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="55%" stop-color="#f3e9d2" stop-opacity="0.35" />
-          <stop offset="100%" stop-color="#f3e9d2" stop-opacity="0" />
+        <radialGradient id="hmGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f4e2b0" stop-opacity="0.75" />
+          <stop offset="45%" stop-color="#f6e9c8" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#fbf9f4" stop-opacity="0" />
         </radialGradient>
-        <radialGradient id="moonBody" cx="42%" cy="30%" r="75%">
-          <stop offset="0%" stop-color="#fbf5e6" />
-          <stop offset="70%" stop-color="#f0e4c8" />
-          <stop offset="100%" stop-color="#ddcca6" />
+        <radialGradient id="hmShade" cx="50%" cy="50%" r="50%">
+          <stop offset="60%" stop-color="#efe6d2" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#efe6d2" stop-opacity="0" />
         </radialGradient>
-        <radialGradient id="windowLight" cx="50%" cy="50%" r="60%">
-          <stop offset="0%" stop-color="#fff1c9" />
-          <stop offset="100%" stop-color="#e8a65a" />
+        <radialGradient id="hmWindowLight" cx="45%" cy="40%" r="65%">
+          <stop offset="0%" stop-color="#fffaf0" />
+          <stop offset="45%" stop-color="#ffe7a8" />
+          <stop offset="100%" stop-color="#e2b257" />
         </radialGradient>
-        <!-- 手繪抖動感與紙紋 -->
-        <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" />
+        <radialGradient id="hmHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffd978" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#ffd978" stop-opacity="0" />
+        </radialGradient>
+        <!-- 與全站 #paperLift 同樣的紙雕投影，但濾鏡範圍放大，小物件的陰影不會被裁出方框 -->
+        <filter id="hmLift" x="-60%" y="-60%" width="220%" height="240%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#6e5a32" flood-opacity="0.16" />
+          <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#6e5a32" flood-opacity="0.12" />
         </filter>
-        <filter id="moonGrain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" />
-          <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.48  0 0 0 0 0.36  0 0 0 0.22 0" />
-          <feComposite in2="SourceGraphic" operator="in" />
+        <filter id="hmSoft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="5" />
         </filter>
-        <clipPath id="moonClip"><circle cx="720" cy="1110" r="540" /></clipPath>
+        <clipPath id="hmMoonClip"><circle cx={MOON.cx} cy={MOON.cy} r={MOON.r} /></clipPath>
+        <path id="hmSpark4" d="M0 -10 C0.9 -2.2 2.2 -0.9 10 0 C2.2 0.9 0.9 2.2 0 10 C-0.9 2.2 -2.2 0.9 -10 0 C-2.2 -0.9 -0.9 -2.2 0 -10 Z" />
+        <circle id="hmDot" r="2.6" />
       </defs>
 
-      <g class="stars" data-depth="0.15">
-        {stars.far.map((s) => <circle cx={s.x} cy={s.y} r={s.r} style={`--d:${s.d}s`} />)}
+      <!-- 金箔星空：三層視差 -->
+      <g class="sparks sparks--far" data-depth="0.15">
+        {sparks.far.map((s) => (
+          <g transform={`translate(${s.x} ${s.y}) scale(${s.s})`}>
+            <use href={s.four ? '#hmSpark4' : '#hmDot'} style={`--d:${s.d}s`} />
+          </g>
+        ))}
       </g>
-      <g class="stars" data-depth="0.35">
-        {stars.mid.map((s) => <circle cx={s.x} cy={s.y} r={s.r} style={`--d:${s.d}s`} />)}
+      <g class="sparks sparks--mid" data-depth="0.35">
+        {sparks.mid.map((s) => (
+          <g transform={`translate(${s.x} ${s.y}) scale(${s.s})`}>
+            <use href={s.four ? '#hmSpark4' : '#hmDot'} style={`--d:${s.d}s`} />
+          </g>
+        ))}
       </g>
-      <g class="stars stars--near" data-depth="0.6">
-        {stars.near.map((s) => <circle cx={s.x} cy={s.y} r={s.r} style={`--d:${s.d}s`} />)}
+      <g class="sparks sparks--near" data-depth="0.6">
+        {sparks.near.map((s) => (
+          <g transform={`translate(${s.x} ${s.y}) scale(${s.s})`}>
+            <use href="#hmSpark4" style={`--d:${s.d}s`} />
+          </g>
+        ))}
       </g>
 
       <g class="scene">
-        <g class="moon">
-          <circle cx="720" cy="1110" r="760" fill="url(#moonGlow)" class="moon__glow" />
-          <circle cx="720" cy="1110" r="540" fill="url(#moonBody)" />
-          <g clip-path="url(#moonClip)" fill="#d9c79f" opacity="0.55">
-            <ellipse cx="520" cy="750" rx="56" ry="38" />
-            <ellipse cx="930" cy="720" rx="34" ry="22" />
-            <ellipse cx="1040" cy="870" rx="70" ry="46" />
-            <ellipse cx="400" cy="910" rx="40" ry="28" />
-            <ellipse cx="640" cy="870" rx="22" ry="15" />
-            <ellipse cx="820" cy="950" rx="48" ry="30" />
+        <ellipse class="hero__glow" cx="720" cy="560" rx="620" ry="420" fill="url(#hmGlow)" />
+
+        <!-- 紙雕雲（後） -->
+        {clouds.map((cl) => (
+          <g class={`cloud ${cl.cls}`}>
+            {cl.back && (
+              <g class="cloud__back" filter="url(#hmLift)">
+                <rect x={cl.back.rect.x} y={cl.back.rect.y} width={cl.back.rect.w} height={cl.back.rect.h} rx={cl.back.rect.r} />
+                {cl.back.circles.map((c) => <circle cx={c.cx} cy={c.cy} r={c.r} />)}
+              </g>
+            )}
+            <g class="cloud__front" filter="url(#hmLift)">
+              <rect x={cl.c.rect.x} y={cl.c.rect.y} width={cl.c.rect.w} height={cl.c.rect.h} rx={cl.c.rect.r} />
+              {cl.c.circles.map((c) => <circle cx={c.cx} cy={c.cy} r={c.r} />)}
+            </g>
           </g>
-          <circle cx="720" cy="1110" r="540" filter="url(#moonGrain)" fill="#fff" />
+        ))}
+
+        <!-- 月亮：logo 的 C 放大成白色紙雕月 -->
+        <g class="moon">
+          <circle class="moon__ref" cx={MOON.cx} cy={MOON.cy} r={MOON.r} fill="none" />
+          <circle class="moon__disc" cx={MOON.cx} cy={MOON.cy} r={MOON.r} filter="url(#hmLift)" />
+          <!-- 月面淡淡的弦月陰影（右下），讓左上留出明亮的月牙 -->
+          <g clip-path="url(#hmMoonClip)">
+            <circle cx={MOON.cx + 150} cy={MOON.cy + 70} r={MOON.r * 0.96} fill="url(#hmShade)" />
+          </g>
+          <!-- C 形壓紋：與 logo 同一條弧 -->
+          <path class="moon__groove-shadow" d={moonRing} transform="translate(4 6)" filter="url(#hmSoft)" />
+          <path class="moon__groove" d={moonRing} />
+          <g class="moon__rim" filter="url(#foilGrain)">
+            {rim.map((s) => <path class={`spark spark--${s.k}`} d={s.d} />)}
+          </g>
         </g>
 
-        <!-- 屋塔房：原點在屋子底部中央，坐在月亮頂端 -->
-        <g class="house" transform="translate(720 576)">
-          <g filter="url(#wobble)" stroke="#2a2540" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-            <!-- 頂樓平台與欄杆 -->
-            <path d="M-170 0 Q0 -10 170 0 L166 10 Q0 2 -166 10 Z" fill="#cdbb95" />
-            <path d="M100 -2 V-44 M128 -1 V-44 M156 0 V-44 M92 -44 H164" fill="none" />
-            <!-- 晾衣繩 -->
-            <path class="clothesline" d="M62 -96 Q112 -78 160 -60" fill="none" stroke-width="1.6" />
-            <g class="laundry">
-              <path d="M92 -86 l14 4 -3 24 -16 -4 Z" fill="#e8a65a" />
-              <path d="M124 -75 l14 5 -4 18 -14 -5 Z" fill="#9fb6d8" />
+        <!-- 童話屋：原點在屋底中央，坐在月亮頂端 -->
+        <g class="house" transform={`translate(${HOUSE.x} ${HOUSE.y}) scale(${HOUSE.s})`}>
+          <rect class="house__ref" x="-66" y="-318" width="162" height="318" fill="none" />
+
+          <!-- 腳邊的紙雕灌木 -->
+          <g class="h-bush" filter="url(#hmLift)">
+            <circle cx="-86" cy="8" r="16" /><circle cx="-66" cy="2" r="20" /><circle cx="-46" cy="10" r="12" />
+            <circle cx="104" cy="12" r="14" /><circle cx="122" cy="8" r="17" />
+          </g>
+
+          <!-- 右側矮塔（logo 右邊較矮的方塊） -->
+          <g class="h-annex">
+            <path class="paper" filter="url(#hmLift)" d="M24 2 L27 -84 L86 -81 L88 4 Z" />
+            <path class="paper" filter="url(#hmLift)" d="M16 -78 Q42 -104 57 -146 Q61 -154 66 -146 Q78 -106 98 -76 Q57 -88 16 -78 Z" />
+            <path class="foil-line" d="M16 -78 Q57 -88 98 -76" stroke-width="3.2" />
+            <path class="foil-line" d="M33 -100 Q58 -108 84 -100" stroke-width="2" />
+            <path class="win" d="M47 -30 V-50 A10 10 0 0 1 67 -50 V-30 Z" />
+            <path class="foil-line" d="M44 -29 V-50 A13 13 0 0 1 70 -50 V-29 M57 -60 V-30" stroke-width="2.2" />
+            <rect x="41" y="-30" width="32" height="6" rx="2" fill="url(#foil)" />
+            <g class="h-flowers">
+              <circle cx="46" cy="-34" r="3.2" /><circle cx="54" cy="-36" r="3.6" /><circle cx="62" cy="-34" r="3.2" /><circle cx="69" cy="-36" r="3" />
             </g>
-            <line x1="160" y1="-60" x2="160" y2="-2" />
-            <!-- 盆栽 -->
-            <path d="M-150 -2 l6 -24 h22 l6 24 Z" fill="#b8955a" />
-            <path d="M-133 -26 q-14 -26 -2 -44 M-133 -26 q10 -22 22 -30 M-133 -26 q-4 -18 -16 -24" fill="none" stroke="#4f6b4a" />
-            <!-- 煙囪 -->
-            <path d="M38 -196 h22 v52 h-22 Z" fill="#8f6d55" />
-            <!-- 屋身 -->
-            <path d="M-92 -2 V-128 H72 V-2 Z" fill="#f4ead6" />
-            <!-- 屋頂：同 logo 的「A」 -->
-            <path d="M-116 -124 L-10 -214 L96 -124 Z" fill="#3a3552" />
-            <path d="M-60 -160 H40" stroke="#5b5478" stroke-width="2" />
+          </g>
+
+          <!-- 主塔（logo 左邊的高柱）-->
+          <g class="h-tower">
+            <path class="paper" filter="url(#hmLift)" d="M-46 2 C-48 -40 -41 -92 -47 -138 L36 -142 C30 -98 37 -46 33 2 Z" />
+            <!-- 石塊壓紋 -->
+            <g class="h-stones" filter="url(#paperDeboss)">
+              <rect x="-38" y="-128" width="18" height="9" rx="3" />
+              <rect x="10" y="-62" width="16" height="8" rx="3" />
+              <rect x="-40" y="-26" width="14" height="8" rx="3" />
+              <rect x="16" y="-120" width="12" height="8" rx="3" />
+            </g>
+            <!-- 藤蔓 -->
+            <g class="h-vine">
+              <path class="vine" d="M-42 2 C-54 -18 -34 -32 -46 -52 S-34 -84 -47 -100 S-38 -118 -44 -132" />
+              <g class="vine__leaves">
+                <ellipse cx="-50" cy="-14" rx="5" ry="2.6" transform="rotate(-30 -50 -14)" />
+                <ellipse cx="-38" cy="-36" rx="5" ry="2.6" transform="rotate(30 -38 -36)" />
+                <ellipse cx="-50" cy="-62" rx="5" ry="2.6" transform="rotate(-24 -50 -62)" />
+                <ellipse cx="-38" cy="-88" rx="5" ry="2.6" transform="rotate(34 -38 -88)" />
+                <ellipse cx="-49" cy="-112" rx="4.6" ry="2.4" transform="rotate(-30 -49 -112)" />
+              </g>
+              <g class="vine__flowers">
+                <circle cx="-44" cy="-46" r="3.6" /><circle cx="-46" cy="-78" r="3.2" /><circle cx="-41" cy="-122" r="3" /><circle cx="-47" cy="-24" r="3" />
+              </g>
+            </g>
+            <!-- 拱門 -->
+            <path class="h-door" filter="url(#paperDeboss)" d="M-22 2 V-26 A14 14 0 0 1 6 -26 V2 Z" />
+            <path class="foil-line" d="M-25 2 V-26 A17 17 0 0 1 9 -26 V2" stroke-width="2.8" />
+            <circle cx="0" cy="-14" r="2.2" fill="url(#foil)" />
+            <rect x="-30" y="0" width="42" height="5" rx="2" class="paper" filter="url(#hmLift)" />
+            <!-- 小陽台 -->
+            <g class="h-balcony">
+              <path class="paper" filter="url(#hmLift)" d="M-38 -64 H28 Q-5 -46 -38 -64 Z" />
+              <path class="foil-line" d="M-40 -80 H30 M-34 -64 V-80 M-23 -64 V-80 M-12 -64 V-80 M-1 -64 V-80 M10 -64 V-80 M21 -64 V-80" stroke-width="2" />
+            </g>
+            <!-- 燈籠 -->
+            <g class="h-lantern">
+              <circle class="lamp-halo" cx="-62" cy="-38" r="18" fill="url(#hmHalo)" />
+              <path class="foil-line" d="M-46 -56 H-62 V-48" stroke-width="2" />
+              <path d="M-68 -48 H-56 L-54 -32 H-70 Z" fill="url(#foil)" />
+              <path class="lamp" d="M-65.5 -45 H-58.5 L-57.5 -35 H-66.5 Z" />
+              <path d="M-70 -32 H-54 L-58 -28 H-66 Z" fill="url(#foil)" />
+            </g>
             <!-- 閣樓圓窗（鏡頭推進的目標） -->
-            <circle class="win win--attic" cx="-10" cy="-176" r="13" fill="#262a46" />
-            <!-- 窗與門 -->
-            <rect class="win" x="-76" y="-108" width="38" height="32" rx="2" fill="#262a46" />
-            <rect class="win" x="24" y="-108" width="34" height="32" rx="2" fill="#262a46" />
-            <path d="M-57 -108 v32 M-76 -92 h38 M41 -108 v32 M24 -92 h34" fill="none" stroke-width="1.6" />
-            <path d="M-24 -2 V-60 Q-9 -74 6 -60 V-2 Z" fill="#8f6d55" />
-            <circle cx="0" cy="-30" r="1.8" fill="#2a2540" />
+            <circle class="win-halo" cx="-6" cy="-112" r="46" fill="url(#hmHalo)" />
+            <circle cx="-6" cy="-112" r="21" fill="url(#foil)" filter="url(#foilGrain)" />
+            <circle class="win win--attic" cx="-6" cy="-112" r="16" />
+            <path class="foil-line" d="M-6 -128 V-96 M-22 -112 H10" stroke-width="2" />
           </g>
-          <!-- 屋頂上的貓 -->
-          <g class="cat" transform="translate(-74 -150)">
-            <path d="M0 0 c-2 -10 2 -18 8 -20 l2 -7 4 6 h4 l4 -6 1 8 c5 4 5 12 2 19 Z" fill="#1f1b2e" />
-            <path class="cat__tail" d="M1 -1 q-14 2 -16 -10 q-1 -6 4 -7" fill="none" stroke="#1f1b2e" stroke-width="3" stroke-linecap="round" />
+
+          <!-- 歪煙囪 -->
+          <g class="h-chimney">
+            <path class="paper" filter="url(#hmLift)" d="M-49 -138 L-53 -180 L-37 -182 L-34 -146 Z" />
+            <path class="foil-line" d="M-56 -180 L-34 -183" stroke-width="3.2" />
           </g>
+
+          <!-- 巫師帽尖頂（logo 的 A，含橫槓） -->
+          <g class="h-spire">
+            <path class="paper" filter="url(#hmLift)" d="M-62 -128 Q-34 -150 -22 -200 Q-12 -244 -2 -272 Q4 -290 18 -296 Q30 -299 35 -290 Q21 -288 15 -276 Q10 -250 14 -214 Q20 -168 48 -134 Q-8 -146 -62 -128 Z" />
+            <path class="foil-line" d="M-62 -128 Q-8 -146 48 -134" stroke-width="3.6" />
+            <path class="foil-line" d="M-30 -176 Q-4 -184 23 -178" stroke-width="4.4" />
+            <circle cx="-3" cy="-214" r="7" fill="url(#foil)" />
+            <circle class="win" cx="-3" cy="-214" r="4.6" />
+          </g>
+
+          <!-- 金箔小旗 -->
+          <g class="h-flag">
+            <path class="foil-line" d="M35 -290 V-322" stroke-width="2" />
+            <path class="flag" d="M35 -322 Q52 -320 70 -313 Q52 -308 35 -304 Z" fill="url(#foil)" filter="url(#foilGrain)" />
+          </g>
+
           <!-- 煙 -->
-          <g class="smoke" fill="#f3e9d2">
-            <circle cx="49" cy="-206" r="7" />
-            <circle cx="49" cy="-206" r="9" />
-            <circle cx="49" cy="-206" r="11" />
+          <g class="smoke" filter="url(#hmLift)">
+            <circle cx="-45" cy="-190" r="7" /><circle cx="-45" cy="-190" r="9" /><circle cx="-45" cy="-190" r="11" />
           </g>
         </g>
       </g>
     </svg>
 
-    <!-- 開場：品牌線條 logo -->
+    <!-- 開場：真實品牌 logo（壓紋 C + 尖塔屋 + 金箔） -->
     <div class="hero__logo" aria-hidden="true">
-      <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-        <path class="draw" d="M165.8 76.1 A70 70 0 1 1 118.1 32.4" />
-        <path class="draw" d="M68 142 L100 60 L132 142" />
-        <path class="draw" d="M80 112 H120" />
-        <path class="draw" d="M92 80 H108" />
-      </svg>
+      <div class="hero__mark">
+        <svg class="mark mark--ring" viewBox="-10 40 800 800">
+          <defs>
+            <linearGradient id="hmGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#c9a040" />
+              <stop offset="0.45" stop-color="#ecc964" />
+              <stop offset="0.6" stop-color="#f6dc8a" />
+              <stop offset="1" stop-color="#c29838" />
+            </linearGradient>
+            <filter id="hmGroove" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="3.5" />
+            </filter>
+          </defs>
+          <circle class="mark__ref" cx={LOGO.cx} cy={LOGO.cy} r={LOGO.r} fill="none" />
+          <path class="groove-shadow" d={logoRing} transform="translate(2.5 3.5)" filter="url(#hmGroove)" />
+          <path class="groove-line" d={logoRing} />
+          <g class="mark__sparks" filter="url(#foilGrain)">
+            {logoSparks.map((s) => (
+              <g class="mark__spark">
+                <path class={`spark spark--${s.k}`} d={s.d} />
+                <path class={`glint glint--${s.k}`} d={s.d} />
+              </g>
+            ))}
+          </g>
+        </svg>
+        <svg class="mark mark--house" viewBox="-10 40 800 800">
+          <rect class="mark__house-ref" x="363" y="263" width="220" height="489" fill="none" />
+          {logoHouse.map((d) => (
+            <g class="groove">
+              <path class="groove-shadow" d={d} transform="translate(2.5 3.5)" filter="url(#hmGroove)" />
+              <path class="groove-line" d={d} />
+            </g>
+          ))}
+        </svg>
+      </div>
       <span class="hero__logotype">ATTIC ART</span>
     </div>
 
@@ -134,11 +378,11 @@ const stars = { far: layer(110, 0.6, 1.2), mid: layer(55, 1, 1.8), near: layer(1
       <p class="eyebrow hero__eyebrow">Drawing on the moon</p>
       <h1 id="hero-title" class="hero__title">月亮上的屋塔房</h1>
       <p class="hero__lede">在皎潔明亮的月光下，畫畫。</p>
-      <a class="hero__cue" href="#about">
-        <span>往下滑，走進屋裡</span>
-        <svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="20" rx="6" /><line class="hero__cue-dot" x1="7" y1="6" x2="7" y2="9" stroke-linecap="round" /></svg>
-      </a>
     </div>
+    <a class="hero__cue" href="#about">
+      <span>往下滑，走進屋裡</span>
+      <svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="20" rx="6" /><line class="hero__cue-dot" x1="7" y1="6" x2="7" y2="9" stroke-linecap="round" /></svg>
+    </a>
 
     <div class="hero__warm" aria-hidden="true"></div>
   </div>
@@ -150,87 +394,151 @@ const stars = { far: layer(110, 0.6, 1.2), mid: layer(55, 1, 1.8), near: layer(1
     height: 100vh;
     height: 100svh;
     background:
-      radial-gradient(120% 70% at 50% 100%, #2b3466 0%, transparent 60%),
-      linear-gradient(180deg, var(--night-900) 0%, var(--night-800) 70%, #2a2f5a 100%);
-    color: var(--moon);
+      radial-gradient(70% 55% at 50% 62%, rgba(243, 224, 172, 0.45) 0%, rgba(243, 224, 172, 0) 70%),
+      linear-gradient(180deg, var(--white) 0%, var(--pearl) 55%, var(--ivory) 100%);
+    color: var(--text);
   }
   .hero__stage { position: relative; height: 100%; overflow: hidden; }
   .hero__scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-  .stars circle { fill: #fff8e4; animation: twinkle 4s ease-in-out var(--d) infinite; }
-  .stars--near circle { fill: #ffe9b8; }
-  @keyframes twinkle { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.25; } }
+  /* ---------- 金箔星空 ---------- */
+  .sparks use { fill: url(#foil); animation: twinkle 4.2s ease-in-out var(--d) infinite; }
+  .sparks--far use { fill: #d9bb72; }
+  .sparks--mid use { fill: #caa452; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.95; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.6); }
+  }
 
-  .win { transition: fill 0.6s; }
-  .is-lit .win,
-  :global(html:not(.js-motion)) .win { fill: url(#windowLight); }
+  /* ---------- 紙雕元素 ---------- */
+  .paper, .moon__disc, .cloud__front, .h-bush { fill: var(--white); }
+  .cloud__back { fill: var(--ivory); }
+  .h-stones { fill: var(--pearl); }
+  .h-door { fill: var(--ivory); }
+  .foil-line { fill: none; stroke: url(#foil); stroke-linecap: round; stroke-linejoin: round; }
+  .spark { fill: url(#hmGold); }
+  .spark--hollow { fill: none; stroke: url(#hmGold); stroke-width: 4; stroke-linecap: round; }
 
-  .cat__tail { transform-box: fill-box; transform-origin: 100% 0%; animation: tail 3.2s ease-in-out infinite; }
-  @keyframes tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
+  .moon__groove { fill: none; stroke: #cbbd9f; stroke-width: 3; stroke-linecap: round; }
+  .moon__groove-shadow { fill: none; stroke: #6e5a32; stroke-opacity: 0.2; stroke-width: 12; stroke-linecap: round; }
 
-  .smoke circle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: smoke 6s ease-out infinite; }
+  .vine { fill: none; stroke: var(--gold-deep); stroke-width: 1.6; stroke-linecap: round; }
+  .vine__leaves { fill: var(--gold); }
+  .vine__flowers, .h-flowers { fill: var(--white); stroke: var(--gold); stroke-width: 1.4; }
+
+  .win { fill: #ece3cf; transition: fill 0.6s; }
+  .win.lit, :global(html:not(.js-motion)) .win { fill: url(#hmWindowLight); }
+  .lamp { fill: #fff2c6; }
+  .win-halo, .lamp-halo { animation: glow 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .lamp-halo { animation-duration: 2.4s; }
+  @keyframes glow { 0%, 100% { opacity: 0.75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+
+  .flag { transform-box: fill-box; transform-origin: 0% 50%; animation: flag 2.6s ease-in-out infinite; }
+  @keyframes flag {
+    0%, 100% { transform: skewY(0deg) scaleX(1); }
+    50% { transform: skewY(-7deg) scaleX(0.86); }
+  }
+
+  .smoke circle { fill: var(--white); opacity: 0; transform-box: fill-box; transform-origin: center; animation: smoke 6s ease-out infinite; }
   .smoke circle:nth-child(2) { animation-delay: 2s; }
   .smoke circle:nth-child(3) { animation-delay: 4s; }
   @keyframes smoke {
     0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
-    20% { opacity: 0.45; }
-    100% { opacity: 0; transform: translate(26px, -90px) scale(2.2); }
+    20% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(-30px, -80px) scale(2.2); }
   }
 
-  .laundry { transform-box: fill-box; transform-origin: 50% 0%; animation: sway 4s ease-in-out infinite; }
-  @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(3deg); } }
+  .cloud { animation: drift 14s ease-in-out infinite alternate; }
+  .cloud--r { animation-duration: 17s; animation-direction: alternate-reverse; }
+  .cloud--sl { animation-duration: 11s; }
+  .cloud--sr { animation-duration: 12s; animation-direction: alternate-reverse; }
+  @keyframes drift { from { transform: translateX(-10px); } to { transform: translateX(12px); } }
 
+  .moon__rim .spark { animation: twinkle 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .moon__rim .spark:nth-child(2n) { animation-delay: 1.3s; }
+  .moon__rim .spark:nth-child(3n) { animation-delay: 2.6s; }
+
+  /* ---------- 開場 logo ---------- */
   .hero__logo {
     position: absolute;
     inset: 0;
     display: grid;
     place-content: center;
     justify-items: center;
-    gap: 14px;
-    color: var(--logo);
+    gap: 6px;
     pointer-events: none;
     opacity: 0; /* 無動畫時不顯示，直接看到完整場景 */
+    z-index: 2;
   }
-  .hero__logo svg { width: clamp(120px, 22vw, 200px); }
-  .hero__logotype { font-family: var(--font-latin); letter-spacing: 0.5em; font-size: 0.95rem; padding-left: 0.5em; }
+  .hero__mark { position: relative; width: clamp(240px, 30vw, 340px); aspect-ratio: 1; }
+  .mark { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .groove-line { fill: none; stroke: #9d8f76; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  .groove-shadow { fill: none; stroke: #5e5040; stroke-opacity: 0.5; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .glint { fill: #fffaf0; opacity: 0; }
+  .glint--hollow { fill: none; stroke: #fffaf0; stroke-width: 4; }
+  .hero__logotype {
+    font-family: var(--font-latin);
+    letter-spacing: 0.55em;
+    padding-left: 0.55em;
+    font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+    font-weight: 500;
+    background: linear-gradient(118deg, #8a6a22 0%, #c9a24a 30%, #a8822f 50%, #c39a40 72%, #8a6a22 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
+  /* ---------- 文字 ---------- */
   .hero__copy {
     position: absolute;
     left: 0;
     right: 0;
-    top: clamp(72px, 13vh, 140px);
+    top: clamp(64px, 10vh, 110px);
     padding: 0 var(--gutter);
     text-align: center;
+    z-index: 1;
   }
-  .hero__eyebrow { color: var(--amber-glow); opacity: 0.85; margin: 0 0 0.6rem; }
+  .hero__eyebrow {
+    /* 金色文字：比 --gold-deep 再深一點，確保在珍珠白底上達 4.5:1 */
+    color: color-mix(in srgb, var(--gold-deep) 82%, var(--text));
+    margin: 0 0 0.4rem;
+  }
   .hero__title {
-    font-size: clamp(2.6rem, 8vw, 5.6rem);
+    font-size: clamp(2.6rem, 7vw, 4.8rem);
     letter-spacing: 0.12em;
     padding-left: 0.12em;
-    text-shadow: 0 0 40px rgba(243, 233, 210, 0.25);
+    color: var(--text);
+    text-shadow: 0 1px 0 var(--white), 0 8px 30px rgba(201, 162, 74, 0.18);
   }
-  .hero__lede { margin: 0.8rem 0 0; font-size: clamp(1rem, 2.2vw, 1.25rem); letter-spacing: 0.2em; opacity: 0.85; }
+  .hero__lede { margin: 0.6rem 0 0; font-size: clamp(1rem, 2vw, 1.2rem); letter-spacing: 0.2em; color: var(--text-soft); }
 
   .hero__cue {
     position: absolute;
     left: 50%;
-    top: calc(100svh - clamp(72px, 13vh, 140px) - 64px);
+    bottom: clamp(20px, 4vh, 40px);
     transform: translateX(-50%);
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    padding: 0.5em 1.1em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: var(--paper-shadow);
     font-size: 0.85rem;
     letter-spacing: 0.2em;
     text-decoration: none;
-    color: var(--night-800);
+    color: var(--text);
     white-space: nowrap;
+    z-index: 1;
   }
   .hero__cue-dot { animation: cue 1.8s ease-in-out infinite; }
   @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(6px); opacity: 0; } 100% { opacity: 0; } }
 
-  .hero__warm { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
+  .hero__warm { position: absolute; inset: 0; background: var(--pearl); opacity: 0; pointer-events: none; z-index: 3; }
 
   /* 有動畫時的開場初始狀態（由 motion.ts 接手） */
   :global(.js-motion) .hero__copy > *,
-  :global(.js-motion) .hero__scene .scene { opacity: 0; }
+  :global(.js-motion) .hero__cue,
+  :global(.js-motion) .hero__scene .scene,
+  :global(.js-motion) .hero__scene .sparks { opacity: 0; }
 </style>

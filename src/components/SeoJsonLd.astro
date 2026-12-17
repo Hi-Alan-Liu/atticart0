@@ -1,0 +1,98 @@
+---
+// 結構化資料（JSON-LD）：讓 Google 理解這是高雄的畫室／教室，並讀到課程、商品與聯絡資訊。
+// 內容全部取自 src/data/site.ts，資料更新時這裡會跟著變。
+import { contact, courseGroups, products } from '../data/site';
+
+const site = Astro.site!;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const home = new URL(base, site).href;
+const abs = (p: string) => new URL(`${base}${p}`, site).href;
+const stripQuery = (u: string) => u.split('?')[0];
+
+// 「團班 NT$4,800」→ 4800；「歡迎洽詢」→ undefined
+const priceOf = (s: string) => {
+  const m = s.replace(/,/g, '').match(/NT\$\s*(\d+)/);
+  return m ? Number(m[1]) : undefined;
+};
+
+const businessId = `${home}#studio`;
+
+const courseCatalog = {
+  '@type': 'OfferCatalog',
+  name: '課程與體驗',
+  itemListElement: courseGroups.map((g) => ({
+    '@type': 'OfferCatalog',
+    name: g.title,
+    itemListElement: g.items.map((c) => {
+      const price = priceOf(c.price);
+      return {
+        '@type': 'Offer',
+        ...(price ? { price, priceCurrency: 'TWD' } : {}),
+        itemOffered: {
+          '@type': 'Course',
+          name: c.name,
+          description: [c.duration, c.note].filter(Boolean).join('・'),
+          inLanguage: 'zh-Hant-TW',
+          provider: { '@id': businessId },
+        },
+      };
+    }),
+  })),
+};
+
+const graph = [
+  {
+    '@type': ['LocalBusiness', 'EducationalOrganization'],
+    '@id': businessId,
+    name: '月亮上的屋塔房',
+    alternateName: ['ATTIC ART', '屋塔房畫室'],
+    legalName: contact.company,
+    slogan: 'Drawing on the moon',
+    description:
+      '高雄新興區的手作畫室。提供壓克力與油畫單堂體驗、珍珠月亮繪畫、星夜夜燈繪畫課、兒童與成人常態美術、3DS MAX 與 ZBrush 數位課程，以及企業包場、外派授課與場地租借。',
+    url: home,
+    logo: abs('apple-touch-icon.png'),
+    image: abs('og-image.png'),
+    telephone: '+886-973-277-157',
+    email: contact.email,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '仁愛一街82號',
+      addressLocality: '新興區',
+      addressRegion: '高雄市',
+      addressCountry: 'TW',
+    },
+    geo: { '@type': 'GeoCoordinates', latitude: 22.6297922, longitude: 120.3073396 },
+    hasMap: contact.mapUrl,
+    areaServed: { '@type': 'City', name: '高雄市' },
+    priceRange: 'NT$1,200–NT$12,000',
+    knowsAbout: ['壓克力畫', '油畫', '水彩', '素描', '插畫', '珍珠繪畫', '花藝手作', '兒童美術', '3DS MAX', 'ZBrush'],
+    sameAs: [contact.instagram, contact.facebook, stripQuery(contact.pinkoi)],
+    hasOfferCatalog: courseCatalog,
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${home}#website`,
+    url: home,
+    name: '月亮上的屋塔房 ATTIC ART',
+    inLanguage: 'zh-Hant-TW',
+    publisher: { '@id': businessId },
+  },
+  ...products.map((p) => {
+    const price = priceOf(p.price);
+    return {
+      '@type': 'Product',
+      name: p.name,
+      description: p.desc,
+      brand: { '@type': 'Brand', name: 'ATTIC ART 月亮上的屋塔房' },
+      ...(price
+        ? { offers: { '@type': 'Offer', price, priceCurrency: 'TWD', url: stripQuery(p.href), seller: { '@id': businessId } } }
+        : {}),
+    };
+  }),
+];
+
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+---
+
+<script type="application/ld+json" set:html={json} />

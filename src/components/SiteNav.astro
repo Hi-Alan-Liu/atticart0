@@ -1,5 +1,5 @@
 ---
-// 導覽列：左側小月亮隨捲動從新月變滿月，兼作進度條。
+// 導覽列：左側是迷你版品牌 logo（C 月 + 尖塔屋 + 金箔星），C 的金箔描邊隨捲動畫滿，兼作進度條。
 const links = [
   { href: '#works', label: '作品' },
   { href: '#courses', label: '課程' },
@@ -7,15 +7,18 @@ const links = [
   { href: '#space', label: '包場' },
   { href: '#contact', label: '聯絡' },
 ];
+// 與 HeroMoon 相同的 logo 幾何（883 座標系）
+const ring = 'M729.7 579.7 A336 336 0 1 1 660 174.3';
+const house = 'M469 263 L363 534 L363 748 M473 282 L578 568 M406 491 H540 M395 530 H475 M465 545 V752 M486 571 H575 M583 588 V724';
 ---
 
 <header class="nav">
   <a class="nav__brand" href="#top" aria-label="月亮上的屋塔房，回到頂端">
-    <svg class="nav__moon" viewBox="0 0 28 28" aria-hidden="true">
-      <defs><clipPath id="navMoonClip"><circle cx="14" cy="14" r="11" /></clipPath></defs>
-      <circle cx="14" cy="14" r="11" fill="var(--moon)" />
-      <circle class="nav__moon-shadow" cx="14" cy="14" r="11.5" fill="var(--night-700)" clip-path="url(#navMoonClip)" />
-      <circle cx="14" cy="14" r="11" fill="none" stroke="var(--moon)" stroke-opacity="0.5" />
+    <svg class="nav__logo" viewBox="40 60 760 760" aria-hidden="true">
+      <path class="nav__ring" d={ring} />
+      <path class="nav__progress" d={ring} pathLength="1" />
+      <path class="nav__house" d={house} />
+      <path class="nav__star" d="M138 212 L144 276 L196 282 L144 288 L138 352 L132 288 L88 282 L132 276 Z" />
     </svg>
     <span class="nav__name">月亮上的屋塔房</span>
   </a>
@@ -24,7 +27,7 @@ const links = [
       {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
   </nav>
-  <a class="nav__cta btn btn--amber" href="#courses">預約課程</a>
+  <a class="nav__cta btn" href="#courses">預約課程</a>
 </header>
 
 <style>
@@ -36,17 +39,46 @@ const links = [
     align-items: center;
     gap: 24px;
     padding: 14px var(--gutter);
-    color: var(--moon);
-    transition: background-color 0.4s, backdrop-filter 0.4s, color 0.4s;
+    color: var(--text);
+    border-bottom: 1px solid transparent;
+    transition: background-color 0.4s, backdrop-filter 0.4s, border-color 0.4s, box-shadow 0.4s;
   }
-  .nav.is-scrolled { background: rgba(15, 19, 48, 0.72); backdrop-filter: blur(10px); }
+  .nav.is-scrolled {
+    background: rgba(251, 249, 244, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom-color: var(--linen);
+    box-shadow: 0 6px 20px rgba(110, 90, 50, 0.06);
+  }
   .nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
-  .nav__moon { width: 28px; height: 28px; }
-  .nav__name { font-family: var(--font-hand); letter-spacing: 0.12em; font-size: 1.05rem; }
+  .nav__logo { width: 34px; height: 34px; overflow: visible; }
+  .nav__ring, .nav__progress, .nav__house { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .nav__ring { stroke: #dccfb4; stroke-width: 34; }
+  .nav__progress {
+    stroke: var(--gold);
+    stroke-width: 34;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: drop-shadow(0 0 6px rgba(201, 162, 74, 0.35));
+  }
+  .nav__house { stroke: var(--text-soft); stroke-width: 30; }
+  .nav__star { fill: var(--gold); }
+  .nav__name { font-family: var(--font-hand); letter-spacing: 0.12em; font-size: 1.05rem; color: var(--text); }
   .nav__links { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
-  .nav__links a { text-decoration: none; font-size: 0.95rem; letter-spacing: 0.15em; opacity: 0.8; transition: opacity 0.3s; }
-  .nav__links a:hover { opacity: 1; }
-  .nav__cta { padding: 0.5em 1.2em; font-size: 0.85rem; }
+  .nav__links a { text-decoration: none; font-size: 0.95rem; letter-spacing: 0.15em; color: var(--text-soft); transition: color 0.3s; }
+  .nav__links a:hover { color: var(--gold-deep); }
+  .nav .nav__cta {
+    padding: 0.5em 1.2em;
+    font-size: 0.85rem;
+    border: 0;
+    background: var(--foil);
+    background-size: 160% 100%;
+    background-position: 0% 50%;
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(154, 118, 40, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    transition: background-position 0.6s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+  .nav .nav__cta:hover { background-position: 100% 50%; }
 
   @media (max-width: 760px) {
     .nav__links { display: none; }

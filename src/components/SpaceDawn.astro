@@ -1,8 +1,24 @@
 ---
 import { clients, spaceUses, contact } from '../data/site';
+
+// 光芒：長短交錯
+const rays = Array.from({ length: 24 }, (_, i) => {
+  const a = (i / 24) * Math.PI * 2;
+  const r = i % 2 ? 140 : 190;
+  return { x1: Math.cos(a) * 72, y1: Math.sin(a) * 72, x2: Math.cos(a) * r, y2: Math.sin(a) * r };
+});
 ---
 
 <section class="space" id="space" aria-labelledby="space-title">
+  <svg class="paper-edge" viewBox="0 0 1440 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 V18 C160 32 300 30 420 18 S660 2 800 14 S1080 34 1220 20 S1380 8 1440 14 V36 Z" /></svg>
+  <!-- 晨光：金箔朝陽與細金光芒 -->
+  <svg class="space__sun" viewBox="-200 -200 400 400" aria-hidden="true">
+    <g stroke="url(#foil)" stroke-width="1" opacity="0.55">
+      {rays.map((l) => <line {...l} />)}
+    </g>
+    <circle r="52" fill="url(#foil)" filter="url(#foilGrain)" />
+    <circle r="52" fill="none" stroke="#fff6dc" stroke-opacity="0.6" />
+  </svg>
   <div class="space__inner">
     <header>
       <p class="eyebrow" data-reveal>Private nights</p>
@@ -27,33 +43,88 @@ import { clients, spaceUses, contact } from '../data/site';
     </div>
 
     <div class="space__cta" data-reveal>
-      <a class="btn btn--amber" href={`mailto:${contact.email}?subject=${encodeURIComponent('企業合作／包場洽詢')}`}>索取企業型錄與報價</a>
+      <a class="btn btn--gold" href={`mailto:${contact.email}?subject=${encodeURIComponent('企業合作／包場洽詢')}`}>索取企業型錄與報價</a>
     </div>
   </div>
 </section>
 
 <style>
-  /* 天色由夜轉黎明 */
+  /* 晨光：淡粉香檳 → 珍珠白 */
   .space {
-    background: linear-gradient(180deg, var(--night-900) 0%, #3b3a6b 26%, #9a86b8 58%, #f0c7b0 86%, #f7e4d2 100%);
-    color: var(--moon);
+    --edge-fill: var(--blush);
+    position: relative;
+    z-index: 1;
+    background:
+      radial-gradient(55% 45% at 84% 6%, rgba(255, 240, 200, 0.75), transparent 70%),
+      linear-gradient(180deg, var(--blush) 0%, var(--champagne-light) 38%, var(--pearl) 100%);
+    color: var(--text);
     padding: clamp(96px, 12vw, 160px) var(--gutter) clamp(120px, 14vw, 200px);
   }
-  .space__inner { max-width: 1120px; margin: 0 auto; }
-  .space__cols { margin-top: clamp(48px, 6vw, 72px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 48px); }
+  .space__sun {
+    position: absolute;
+    top: clamp(-40px, -2vw, 0px);
+    right: clamp(-60px, 4vw, 120px);
+    width: clamp(220px, 30vw, 400px);
+    height: auto;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .space__inner { position: relative; max-width: 1120px; margin: 0 auto; }
+  .space__cols { margin-top: clamp(48px, 6vw, 72px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 40px); }
   .space__cols > div {
-    background: rgba(255, 250, 240, 0.12);
-    border: 1px solid rgba(255, 250, 240, 0.22);
-    backdrop-filter: blur(8px);
-    border-radius: 24px;
-    padding: clamp(24px, 3vw, 36px);
+    position: relative;
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--hairline-soft);
+    border-radius: 6px;
+    box-shadow: var(--paper-shadow);
+    padding: clamp(26px, 3vw, 40px);
+  }
+  .space__cols > div::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: clamp(26px, 3vw, 40px);
+    width: 64px;
+    height: 3px;
+    border-radius: 0 0 2px 2px;
+    background: var(--foil);
   }
   .space h3 { font-size: 1.45rem; }
-  .space p { margin: 0.8rem 0 0; opacity: 0.9; font-size: 0.95rem; }
+  .space p { margin: 0.8rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
   .chips, .uses { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips li { font-size: 0.82rem; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(255, 250, 240, 0.35); }
-  .uses li { font-size: 0.9rem; padding: 6px 14px; border-radius: 10px; background: rgba(27, 33, 64, 0.35); }
+  .chips li {
+    font-size: 0.82rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--white);
+    color: var(--text);
+  }
+  .uses li {
+    font-size: 0.9rem;
+    padding: 6px 14px 6px 12px;
+    border-radius: 4px;
+    background: var(--pearl);
+    box-shadow: var(--paper-inset);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .uses li::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    flex: none;
+    background: var(--foil);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  }
   .space__cta { text-align: center; margin-top: 48px; }
 
-  @media (max-width: 820px) { .space__cols { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) {
+    .space__cols { grid-template-columns: 1fr; }
+    .space__sun { opacity: 0.6; top: -56px; right: -70px; }
+  }
 </style>

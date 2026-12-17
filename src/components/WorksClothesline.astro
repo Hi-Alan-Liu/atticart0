@@ -1,23 +1,46 @@
 ---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { works } from '../data/site';
+
+// 作品照片：src/assets/works/<檔名>，由 Astro 產生 AVIF / WebP 多尺寸
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.{jpg,jpeg,png}', { eager: true });
+const imageOf = (name: string) => {
+  const mod = files[`../assets/works/${name}`];
+  if (!mod) throw new Error(`找不到作品照片：src/assets/works/${name}`);
+  return mod.default;
+};
 ---
 
 <section class="works" id="works" aria-labelledby="works-title">
+  <svg class="paper-edge" viewBox="0 0 1440 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 V16 C150 30 290 32 430 20 S700 2 860 14 S1150 32 1300 18 S1410 10 1440 14 V36 Z" /></svg>
   <div class="works__pin">
     <header class="works__head">
       <p class="eyebrow">Works on the line</p>
       <h2 id="works-title" class="section-title">晾在屋頂上的作品</h2>
-      <p class="works__note">學員與老師在屋塔房完成的作品。<span class="works__tip">（目前為示意畫面，待換上作品照）</span></p>
+      <p class="works__note">在屋塔房親手完成的畫作、燈畫與花藝。<span class="works__hint" aria-hidden="true">左右滑動看更多 →</span></p>
     </header>
 
     <div class="works__viewport">
       <ul class="works__track">
         {works.map((w, i) => (
-          <li class="work" style={`--tilt:${i % 2 ? 1.6 : -1.8}deg`}>
-            <span class="work__pin work__pin--l" aria-hidden="true"></span>
-            <span class="work__pin work__pin--r" aria-hidden="true"></span>
+          <li class="work" style={`--tilt:${i % 2 ? 1.4 : -1.6}deg`}>
             <figure>
-              <div class={`work__art work__art--${w.hue}`} role="img" aria-label={`${w.title}（示意）`}></div>
+              <span class="work__pin work__pin--l" aria-hidden="true"></span>
+              <span class="work__pin work__pin--r" aria-hidden="true"></span>
+              <div class="work__photo">
+                <Picture
+                  src={imageOf(w.image)}
+                  alt={w.alt}
+                  formats={['avif', 'webp']}
+                  width={640}
+                  widths={[300, 460, 640]}
+                  sizes="(max-width: 767px) 68vw, 300px"
+                  loading="lazy"
+                  decoding="async"
+                  quality={72}
+                />
+              </div>
               <figcaption>
                 <strong>{w.title}</strong>
                 <span>{w.medium}</span>
@@ -32,96 +55,94 @@ import { works } from '../data/site';
 
 <style>
   .works {
-    background: linear-gradient(180deg, var(--paper) 0, var(--night-800) 110px, var(--night-900) 100%);
-    color: var(--moon);
+    --edge-fill: var(--white);
+    position: relative;
+    z-index: 1;
+    color: var(--text);
+    background:
+      radial-gradient(60% 40% at 18% 8%, rgba(236, 212, 150, 0.16), transparent 70%),
+      linear-gradient(180deg, var(--white) 0%, var(--pearl) 55%, var(--pearl) 100%);
   }
-  .works__pin { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 120px 0 64px; overflow: hidden; }
+  .works__pin { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 112px 0 64px; overflow: hidden; }
   .works__head { padding: 0 var(--gutter); max-width: 1200px; }
-  .works__note { opacity: 0.75; margin: 1rem 0 0; }
-  .works__tip { font-size: 0.85em; opacity: 0.7; }
+  .works__note { color: var(--text-muted); margin: 1rem 0 0; }
+  .works__hint { display: none; margin-left: 0.6em; font-size: 0.85em; color: var(--gold-ink); }
 
-  .works__viewport { margin-top: 48px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .works__viewport { margin-top: clamp(36px, 5vw, 56px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .works__viewport::-webkit-scrollbar { display: none; }
   .works__track {
-    --card: clamp(220px, 26vw, 320px);
+    --card: clamp(220px, 22vw, 300px);
     position: relative;
     display: flex;
-    gap: clamp(28px, 4vw, 56px);
+    gap: clamp(28px, 3.6vw, 52px);
     list-style: none;
     margin: 0;
-    padding: 28px var(--gutter) 24px;
+    padding: 34px var(--gutter) 40px;
     width: max-content;
   }
-  /* 晾衣繩 */
+  /* 晾衣繩：一條金箔細線，下方一道極淡的影子 */
   .works__track::before {
     content: '';
     position: absolute;
     left: 0;
     right: 0;
-    top: 30px;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(243, 233, 210, 0.55) 4%, rgba(243, 233, 210, 0.55) 96%, transparent);
+    top: 32px;
+    height: 1.5px;
+    background: var(--foil);
+    background-size: 240px 100%;
+    box-shadow: 0 3px 4px rgba(110, 90, 50, 0.14);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   }
-  .work { width: var(--card); scroll-snap-align: center; transform: rotate(var(--tilt)); transform-origin: 50% 0; position: relative; }
-  .work__pin { position: absolute; top: -6px; width: 10px; height: 26px; border-radius: 3px; background: var(--wood); box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.18); z-index: 1; }
-  .work__pin--l { left: 22%; }
-  .work__pin--r { right: 22%; }
-  .work figure { margin: 0; background: #fbf7ee; padding: 12px 12px 14px; color: var(--ink); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
-  .work figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; font-size: 0.9rem; }
-  .work figcaption strong { font-family: var(--font-hand); font-weight: 400; font-size: 1.1rem; }
-  .work figcaption span { color: var(--ink-soft); font-size: 0.8rem; }
+  .work { width: var(--card); flex: none; scroll-snap-align: center; transform: rotate(var(--tilt)); transform-origin: 50% 0; position: relative; }
 
-  .work__art { aspect-ratio: 4 / 5; }
-  .work__art--starry {
-    background:
-      radial-gradient(circle at 78% 20%, #ffe28a 0 7%, rgba(255, 226, 138, 0.35) 8% 12%, transparent 13%),
-      repeating-radial-gradient(circle at 35% 35%, #2c4f9e 0 6px, #1e3a7a 6px 12px, #3d68b8 12px 15px),
-      #1b2a5a;
+  /* 白色紙相框（拍立得） */
+  .work figure {
+    position: relative;
+    margin: 0;
+    padding: 12px 12px 14px;
+    background: var(--white);
+    border-radius: 2px;
+    box-shadow: var(--paper-shadow);
   }
-  .work__art--pearl {
-    background:
-      radial-gradient(circle at 60% 40%, transparent 0 24%, #101635 25%),
-      radial-gradient(circle at 45% 42%, #fffaf0 0 28%, #e8dcc2 30%, transparent 31%),
-      radial-gradient(circle at 20% 80%, #fff 0 2%, transparent 3%),
-      radial-gradient(circle at 80% 75%, #fff 0 1.6%, transparent 2.4%),
-      #101635;
+  /* 金箔小夾子 */
+  .work__pin {
+    position: absolute;
+    top: -14px;
+    width: 9px;
+    height: 28px;
+    border-radius: 2px 2px 3px 3px;
+    background: var(--gold);
+    background-image: var(--foil);
+    background-size: 300% 100%;
+    box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.8), inset -1px 0 0 rgba(120, 88, 24, 0.3), 0 2px 3px rgba(110, 90, 50, 0.22);
+    z-index: 2;
   }
-  .work__art--ocean {
-    background:
-      radial-gradient(circle at 70% 30%, #fffef8 0 4%, transparent 5%),
-      radial-gradient(circle at 30% 60%, #f6f1e4 0 3%, transparent 4%),
-      repeating-linear-gradient(170deg, #1f6f86 0 14px, #2b8da3 14px 22px, #5fb7c2 22px 25px),
-      #1f6f86;
-  }
-  .work__art--forest {
-    background:
-      radial-gradient(circle at 50% 50%, #f5efe2 0 26%, transparent 27%),
-      radial-gradient(circle at 50% 50%, #4f6b4a 0 38%, transparent 39%),
-      radial-gradient(circle at 36% 30%, #c56b6b 0 4%, transparent 5%),
-      radial-gradient(circle at 66% 70%, #e8a65a 0 4%, transparent 5%),
-      radial-gradient(circle at 50% 50%, #8a9e6a 0 42%, transparent 43%),
-      #efe6d4;
-  }
-  .work__art--bloom {
-    background:
-      radial-gradient(ellipse 34% 40% at 50% 46%, rgba(255, 255, 255, 0.55) 0 98%, transparent 100%),
-      radial-gradient(circle at 44% 50%, #e89ab0 0 8%, transparent 9%),
-      radial-gradient(circle at 56% 44%, #f6c6a8 0 7%, transparent 8%),
-      radial-gradient(circle at 52% 56%, #b9a7d6 0 6%, transparent 7%),
-      linear-gradient(180deg, #2a2440 0 78%, #8f6d55 78%);
-  }
-  .work__art--lunar {
-    background:
-      radial-gradient(circle at 42% 40%, #c9c3b4 0 5%, transparent 6%),
-      radial-gradient(circle at 60% 58%, #c9c3b4 0 7%, transparent 8%),
-      radial-gradient(circle at 50% 48%, #f1ece0 0 30%, rgba(241, 236, 224, 0.25) 33%, transparent 42%),
-      #15182c;
-  }
+  .work__pin::after { content: ''; position: absolute; left: 1px; right: 1px; top: 11px; height: 1px; background: rgba(120, 88, 24, 0.45); }
+  .work__pin--l { left: 20%; background-position: 10% 0; }
+  .work__pin--r { right: 20%; background-position: 70% 0; }
+
+  /* 照片嵌進紙框：內緣壓凹 */
+  .work__photo { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--ivory); }
+  .work__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .work__photo::after { content: ''; position: absolute; inset: 0; box-shadow: var(--paper-inset); pointer-events: none; }
+
+  .work figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; padding: 0 2px; }
+  .work figcaption strong { font-family: var(--font-hand); font-weight: 400; font-size: 1.08rem; line-height: 1.4; color: var(--text); }
+  .work figcaption span { color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; letter-spacing: 0.04em; }
 
   .works.is-pinned .works__viewport { overflow: visible; scroll-snap-type: none; }
 
   @media (hover: hover) {
     .work { transition: transform 0.6s var(--ease-out); }
+    .work figure { transition: box-shadow 0.5s var(--ease-out); }
     .work:hover { transform: rotate(0deg) translateY(-6px); }
+    .work:hover figure { box-shadow: 0 1px 1px rgba(110, 90, 50, 0.08), 0 10px 22px rgba(110, 90, 50, 0.14), 0 28px 56px rgba(110, 90, 50, 0.14), 0 0 0 1px var(--hairline-soft); }
+  }
+
+  @media (max-width: 767px) {
+    .works__pin { min-height: 0; padding: 88px 0 56px; }
+    .works__track { --card: 68vw; gap: 22px; }
+    .works__hint { display: block; margin: 0.4em 0 0; }
   }
 </style>
