@@ -1,23 +1,34 @@
 ---
-import { clients, spaceUses, contact } from '../data/site';
+import { clients, spaceUses, spaceCapacityNote, contact } from '../data/site';
 
-// 光芒：長短交錯
-const rays = Array.from({ length: 24 }, (_, i) => {
-  const a = (i / 24) * Math.PI * 2;
-  const r = i % 2 ? 140 : 190;
-  return { x1: Math.cos(a) * 72, y1: Math.sin(a) * 72, x2: Math.cos(a) * r, y2: Math.sin(a) * r };
+// 金月牙：與 hero 同一條月牙 path（外圓 R400、內圓 r360 往 −35° 偏移 120；開口朝右上，同 logo）
+const crescent = 'M-50.2 -397 A400 400 0 1 0 356 182.6 A360 360 0 1 1 -50.2 -397 Z';
+// 沿月牙左外緣散落的 logo 四芒星（角度、離圓心距離、大小）
+const star = (r: number) => `M0 ${-r} Q0 0 ${r} 0 Q0 0 0 ${r} Q0 0 ${-r} 0 Q0 0 0 ${-r} Z`;
+const sparks = [
+  [-150, 470, 26],
+  [-170, 455, 14],
+  [168, 468, 18],
+  [140, 485, 11],
+  [-128, 492, 9],
+].map(([deg, dist, r]) => {
+  const a = (deg * Math.PI) / 180;
+  return { x: +(Math.cos(a) * dist).toFixed(1), y: +(Math.sin(a) * dist).toFixed(1), d: star(r) };
 });
 ---
 
 <section class="space" id="space" aria-labelledby="space-title">
   <svg class="paper-edge" viewBox="0 0 1440 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 V18 C160 32 300 30 420 18 S660 2 800 14 S1080 34 1220 20 S1380 8 1440 14 V36 Z" /></svg>
-  <!-- 晨光：金箔朝陽與細金光芒 -->
-  <svg class="space__sun" viewBox="-200 -200 400 400" aria-hidden="true">
-    <g stroke="url(#foil)" stroke-width="1" opacity="0.55">
-      {rays.map((l) => <line {...l} />)}
-    </g>
-    <circle r="52" fill="url(#foil)" filter="url(#foilGrain)" />
-    <circle r="52" fill="none" stroke="#fff6dc" stroke-opacity="0.6" />
+  <!-- 金月牙（取代舊的太陽光芒）：顆粒金 = 平滑 foil ＋ 預先輸出的顆粒貼圖，兩層同 d -->
+  <svg class="space__moon" viewBox="-560 -560 1120 1120" aria-hidden="true">
+    <path d={crescent} fill="url(#foil)" />
+    <path d={crescent} fill="url(#foilGrainTex)" />
+    {sparks.map((s) => (
+      <g transform={`translate(${s.x} ${s.y})`}>
+        <path d={s.d} fill="url(#foil)" />
+        <path d={s.d} fill="url(#foilGrainTex)" />
+      </g>
+    ))}
   </svg>
   <div class="space__inner">
     <header>
@@ -36,9 +47,10 @@ const rays = Array.from({ length: 24 }, (_, i) => {
       <div data-reveal>
         <h3>場地租借 · 活動策畫</h3>
         <p>白牆、原木長桌、金色星形吊燈。從主題佈置到活動流程，都可以一起規劃。</p>
-        <ul class="uses">
+        <ul class="chips chips--uses" aria-label="場地用途">
           {spaceUses.map((u) => <li>{u}</li>)}
         </ul>
+        <p class="space__note">{spaceCapacityNote}</p>
       </div>
     </div>
 
@@ -49,33 +61,35 @@ const rays = Array.from({ length: 24 }, (_, i) => {
 </section>
 
 <style>
-  /* 晨光：淡粉香檳 → 珍珠白 */
+  /* 月夜微光：米白 → 香檳 → 珍珠白（不再用淡粉） */
   .space {
-    --edge-fill: var(--blush);
+    --edge-fill: var(--ivory);
+    --text-muted: #5a4f40; /* 在 champagne-light 上約 6.9:1 */
     position: relative;
     z-index: 1;
     background:
-      radial-gradient(55% 45% at 84% 6%, rgba(255, 240, 200, 0.75), transparent 70%),
-      linear-gradient(180deg, var(--blush) 0%, var(--champagne-light) 38%, var(--pearl) 100%);
+      radial-gradient(55% 45% at 84% 6%, rgba(241, 230, 204, 0.7), transparent 70%),
+      linear-gradient(180deg, var(--ivory) 0%, var(--champagne-light) 38%, var(--pearl) 100%);
     color: var(--text);
     padding: clamp(96px, 12vw, 160px) var(--gutter) clamp(120px, 14vw, 200px);
   }
-  .space__sun {
+  .space__moon {
     position: absolute;
-    top: clamp(-40px, -2vw, 0px);
-    right: clamp(-60px, 4vw, 120px);
-    width: clamp(220px, 30vw, 400px);
+    top: clamp(40px, 6vw, 96px);
+    right: clamp(24px, 8vw, 160px);
+    width: clamp(140px, 16vw, 220px);
     height: auto;
     pointer-events: none;
     overflow: visible;
+    filter: drop-shadow(0 6px 14px rgba(154, 118, 40, 0.18));
   }
+  /* 月牙後方的香檳暈染 */
+  .space__moon { background: radial-gradient(circle, rgba(241, 230, 204, 0.7), transparent 70%); border-radius: 50%; }
   .space__inner { position: relative; max-width: 1120px; margin: 0 auto; }
   .space__cols { margin-top: clamp(48px, 6vw, 72px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 40px); }
   .space__cols > div {
     position: relative;
-    background: rgba(255, 255, 255, 0.82);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.86);
     border: 1px solid var(--hairline-soft);
     border-radius: 6px;
     box-shadow: var(--paper-shadow);
@@ -92,28 +106,23 @@ const rays = Array.from({ length: 24 }, (_, i) => {
     background: var(--foil);
   }
   .space h3 { font-size: 1.45rem; }
-  .space p { margin: 0.8rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
-  .chips, .uses { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .space p { margin: 0.8rem 0 0; color: var(--text-muted); font-size: 0.94rem; }
+  /* 標籤統一：同一種細金框膠囊；「用途」多一顆平滑金四芒星，和「客戶」區隔 */
+  .chips { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .chips li {
-    font-size: 0.82rem;
-    padding: 4px 12px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    padding: 6px 14px;
     border-radius: 999px;
-    border: 1px solid var(--hairline);
     background: var(--white);
-    color: var(--text);
-  }
-  .uses li {
-    font-size: 0.9rem;
-    padding: 6px 14px 6px 12px;
-    border-radius: 4px;
-    background: var(--pearl);
-    box-shadow: var(--paper-inset);
+    box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.55);
     color: var(--text);
     display: inline-flex;
     align-items: center;
     gap: 7px;
   }
-  .uses li::before {
+  .chips--uses li { font-size: 0.94rem; }
+  .chips--uses li::before {
     content: '';
     width: 8px;
     height: 8px;
@@ -121,10 +130,16 @@ const rays = Array.from({ length: 24 }, (_, i) => {
     background: var(--foil);
     clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   }
+  .space .space__note {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline-soft);
+    color: var(--text);
+  }
   .space__cta { text-align: center; margin-top: 48px; }
 
   @media (max-width: 820px) {
     .space__cols { grid-template-columns: 1fr; }
-    .space__sun { opacity: 0.6; top: -56px; right: -70px; }
+    .space__moon { top: 28px; right: 16px; width: 110px; opacity: 0.9; }
   }
 </style>

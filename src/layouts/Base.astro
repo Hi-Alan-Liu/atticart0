@@ -57,20 +57,28 @@ const ogImage = new URL(`${base}${image}`, Astro.site).href;
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=LXGW+WenKai+TC&family=Noto+Serif+TC:wght@400;600&display=swap"
     />
     <script is:inline>
-      // 開啟動畫時先隱藏開場元素；若腳本 4 秒內沒接手，還原成靜態畫面
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('js-motion');
-        setTimeout(function () {
-          if (!window.__motionReady) document.documentElement.classList.remove('js-motion');
-        }, 4000);
-      }
+      // 首繪前決定開場模式：full＝完整開場；skip＝同次瀏覽已看過或偏好減少動態 → 直接最終畫面
+      // skip 仍加 js-motion（捲動推進照跑）；若腳本 3 秒內沒接手，還原成靜態畫面
+      (function () {
+        var d = document.documentElement, m = 'full';
+        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // 手機橫放（矮橫向）不 pin、不推進，開場也直接最終狀態
+        if (reduce || matchMedia('(orientation: landscape) and (max-height: 500px)').matches) m = 'skip';
+        else try { if (sessionStorage.getItem('atticart:intro') === '1') m = 'skip'; } catch (e) {}
+        d.setAttribute('data-intro', m);
+        if (!reduce) d.classList.add('js-motion');
+        setTimeout(function () { if (!window.__motionReady) d.classList.remove('js-motion'); }, 3000);
+      })();
     </script>
   </head>
   <body>
+    <!-- 略過開場：body 第一個可聚焦元素；開場結束或略過後由 motion.ts 移除（樣式在 HeroMoon.astro） -->
+    <button type="button" class="intro-skip">略過開場動畫</button>
     <!-- 全站共用的 SVG 定義：金箔與紙雕陰影。任何 inline SVG 都可用 url(#foil) 等引用 -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+        <!-- 角度與 CSS --foil 的 118deg 一致 -->
+        <linearGradient id="foil" x1="0.06" y1="0.27" x2="0.94" y2="0.73">
           <stop offset="0" stop-color="#a8822f" />
           <stop offset="0.22" stop-color="#e9cf86" />
           <stop offset="0.38" stop-color="#c9a24a" />
@@ -79,13 +87,19 @@ const ogImage = new URL(`${base}${image}`, Astro.site).href;
           <stop offset="0.84" stop-color="#ecd496" />
           <stop offset="1" stop-color="#a07a2c" />
         </linearGradient>
-        <!-- 金箔斑駁紋理：疊在 url(#foil) 填色上 -->
-        <filter id="foilGrain" x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="n" />
-          <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.8  0 0 0 0.9 -0.35" result="spark" />
-          <feComposite in="spark" in2="SourceGraphic" operator="in" result="sparkIn" />
-          <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="sparkIn" /></feMerge>
-        </filter>
+        <!-- 金箔顆粒：預先輸出的貼圖（public/textures/foil-grain.webp），同一個 d 畫兩層：先 url(#foil) 再 url(#foilGrainTex)。
+             不用即時濾鏡，縮放／捲動補間時不必每幀重算 -->
+        <pattern id="foilGrainTex" patternUnits="userSpaceOnUse" width="128" height="128">
+          <image href={`${base}textures/foil-grain.webp`} width="128" height="128" />
+        </pattern>
+        <!-- 屋塔房剪影（只有外形，無細節）：頁尾月牙等小尺寸場景用 <use href="#atticHouse">；座標同 HeroMoon 的屋子（原點在屋底中央） -->
+        <g id="atticHouse">
+          <path d="M24 2 L27 -84 L86 -81 L88 4 Z" />
+          <path d="M16 -78 Q42 -104 57 -146 Q61 -154 66 -146 Q78 -106 98 -76 Q57 -88 16 -78 Z" />
+          <path d="M-46 2 C-48 -40 -41 -92 -47 -138 L36 -142 C30 -98 37 -46 33 2 Z" />
+          <path d="M-49 -138 L-53 -180 L-37 -182 L-34 -146 Z" />
+          <path d="M-62 -128 Q-34 -150 -22 -200 Q-12 -244 -2 -272 Q4 -290 18 -296 Q30 -299 35 -290 Q21 -288 15 -276 Q10 -250 14 -214 Q20 -168 48 -134 Q-8 -146 -62 -128 Z" />
+        </g>
         <!-- 紙雕浮起：白色形狀的柔和投影 -->
         <filter id="paperLift" x="-60%" y="-60%" width="220%" height="240%">
           <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#6e5a32" flood-opacity="0.16" />

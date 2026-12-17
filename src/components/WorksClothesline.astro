@@ -133,11 +133,20 @@ const imageOf = (name: string) => {
 
   .works.is-pinned .works__viewport { overflow: visible; scroll-snap-type: none; }
 
+  /* 作品卡互動：
+     - 桌機 pin 區（.is-pinned）內容跟著捲動橫移，游標下的卡一直在換，不做 hover 位移（會抖）；
+       改由 motion.ts 在捲動停下時把最靠近畫面中央的那張「落定」（.is-settled）。
+     - 沒有 pin（reduced-motion 或窄版）時才有 hover：拿起、轉正。 */
+  .work { transition: transform 0.6s var(--ease-lift); }
+  .work figure { transition: box-shadow 0.5s var(--ease-lift); }
+  .works.is-pinned .work.is-settled { transform: rotate(0deg); }
+  .works.is-pinned .work.is-settled figure { box-shadow: 0 1px 1px rgba(110, 90, 50, 0.08), 0 12px 26px rgba(110, 90, 50, 0.15), 0 30px 60px rgba(110, 90, 50, 0.14), 0 0 0 1px var(--hairline-soft); }
   @media (hover: hover) {
-    .work { transition: transform 0.6s var(--ease-out); }
-    .work figure { transition: box-shadow 0.5s var(--ease-out); }
-    .work:hover { transform: rotate(0deg) translateY(-6px); }
-    .work:hover figure { box-shadow: 0 1px 1px rgba(110, 90, 50, 0.08), 0 10px 22px rgba(110, 90, 50, 0.14), 0 28px 56px rgba(110, 90, 50, 0.14), 0 0 0 1px var(--hairline-soft); }
+    .works:not(.is-pinned) .work:hover { transform: rotate(0deg) translateY(-4px); }
+    .works:not(.is-pinned) .work:hover figure { box-shadow: 0 1px 1px rgba(110, 90, 50, 0.08), 0 10px 22px rgba(110, 90, 50, 0.14), 0 28px 56px rgba(110, 90, 50, 0.14), 0 0 0 1px var(--hairline-soft); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .works:not(.is-pinned) .work:hover { transform: rotate(var(--tilt)); }
   }
 
   @media (max-width: 767px) {

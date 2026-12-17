@@ -9,14 +9,15 @@ const home = new URL(base, site).href;
 const abs = (p: string) => new URL(`${base}${p}`, site).href;
 const stripQuery = (u: string) => u.split('?')[0];
 
-// 「團班 NT$4,800」→ 4800；「歡迎洽詢」→ undefined
-const priceOf = (s: string) => {
-  const m = s.replace(/,/g, '').match(/NT\$\s*(\d+)/);
+// 「團班 NT$4,800」→ 4800；沒填價格 → undefined
+const priceOf = (s?: string) => {
+  const m = s?.replace(/,/g, '').match(/NT\$\s*(\d+)/);
   return m ? Number(m[1]) : undefined;
 };
 
 const businessId = `${home}#studio`;
 
+// 有價格的課程包成 Offer；價格請洽的課程只輸出 Course（不輸出缺價格的 Offer）
 const courseCatalog = {
   '@type': 'OfferCatalog',
   name: '課程與體驗',
@@ -25,17 +26,17 @@ const courseCatalog = {
     name: g.title,
     itemListElement: g.items.map((c) => {
       const price = priceOf(c.price);
-      return {
-        '@type': 'Offer',
-        ...(price ? { price, priceCurrency: 'TWD' } : {}),
-        itemOffered: {
-          '@type': 'Course',
-          name: c.name,
-          description: [c.duration, c.note].filter(Boolean).join('・'),
-          inLanguage: 'zh-Hant-TW',
-          provider: { '@id': businessId },
-        },
+      const course = {
+        '@type': 'Course',
+        '@id': `${home}#course-${c.id}`,
+        name: c.name,
+        description: [c.duration, c.note, ...(c.audience ?? [])].filter(Boolean).join('・'),
+        inLanguage: 'zh-Hant-TW',
+        provider: { '@id': businessId },
       };
+      return price
+        ? { '@type': 'Offer', price, priceCurrency: 'TWD', url: `${home}#course-${c.id}`, itemOffered: course }
+        : course;
     }),
   })),
 };

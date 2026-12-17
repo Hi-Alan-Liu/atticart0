@@ -27,7 +27,7 @@ const house = 'M469 263 L363 534 L363 748 M473 282 L578 568 M406 491 H540 M395 5
       {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
   </nav>
-  <a class="nav__cta btn" href="#courses">預約課程</a>
+  <a class="nav__cta btn btn--gold" href="#courses">預約課程</a>
 </header>
 
 <style>
@@ -65,20 +65,37 @@ const house = 'M469 263 L363 534 L363 748 M473 282 L578 568 M406 491 H540 M395 5
   .nav__star { fill: var(--gold); }
   .nav__name { font-family: var(--font-hand); letter-spacing: 0.12em; font-size: 1.05rem; color: var(--text); }
   .nav__links { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
-  .nav__links a { text-decoration: none; font-size: 0.95rem; letter-spacing: 0.15em; color: var(--text-soft); transition: color 0.3s; }
-  .nav__links a:hover { color: var(--gold-deep); }
+  /* 導覽連結：1px 金底線從中間長出 */
+  .nav__links a {
+    display: inline-block;
+    padding-block: 6px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1px no-repeat;
+    transition: background-size 0.28s var(--ease-lift), color 0.28s;
+  }
+  @media (hover: hover) {
+    .nav__links a:hover { color: var(--gold-ink); background-size: 100% 1px; }
+  }
+  .nav__links a:focus-visible,
+  .nav__links a[aria-current] { color: var(--gold-ink); background-size: 100% 1px; }
+  .nav__links a:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 4px; box-shadow: none; }
+  @media (hover: none) {
+    .nav__links a:active { color: var(--gold-ink); background-size: 100% 1px; }
+  }
+
+  /* 主 CTA：沿用 .btn--gold（光掃、觸控回饋都由 global.css 處理），這裡只縮成導覽列尺寸；
+     按下時 motion.ts 的 ctaSparks() 迸 3 顆星芒 */
   .nav .nav__cta {
+    min-height: 0;
     padding: 0.5em 1.2em;
     font-size: 0.85rem;
-    border: 0;
-    background: var(--foil);
     background-size: 160% 100%;
-    background-position: 0% 50%;
-    color: var(--text);
-    box-shadow: 0 2px 8px rgba(154, 118, 40, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-    transition: background-position 0.6s var(--ease-out), transform 0.3s var(--ease-out);
   }
-  .nav .nav__cta:hover { background-position: 100% 50%; }
+  /* 視覺 34px，點擊範圍用透明 ::before 撐到 ≥44px */
+  .nav .nav__cta::before { content: ''; position: absolute; inset: -6px -4px; border-radius: inherit; }
 
   @media (max-width: 760px) {
     .nav__links { display: none; }

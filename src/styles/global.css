@@ -12,11 +12,11 @@
   /* 紙雕陰影：白色物件靠陰影立體，不靠顏色 */
   --paper-shadow: 0 1px 1px rgba(110, 90, 50, 0.08), 0 6px 14px rgba(110, 90, 50, 0.12), 0 18px 40px rgba(110, 90, 50, 0.1);
   --paper-inset: inset 0 2px 3px rgba(110, 90, 50, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
-  /* 金箔：漸層 + 紋理（CSS 用 --foil；SVG 用 fill="url(#foil)" filter="url(#foilGrain)"） */
+  /* 金箔：A 顆粒金（插畫，SVG 兩層 url(#foil)＋url(#foilGrainTex)）／B 平滑金（介面，CSS --foil 118°）／C 文字金（實色 --gold-ink） */
   --foil: linear-gradient(118deg, #a8822f 0%, #e9cf86 22%, #c9a24a 38%, #fff0c2 52%, #c39a40 68%, #ecd496 84%, #a07a2c 100%);
   /* 衍生 token（樣式層新增） */
   --gold-ink: #80621f;     /* 小字金色：在 pearl/ivory/champagne 上皆 ≥4.5:1（--gold-deep 在 pearl 僅 4.0:1） */
-  --text-muted: #6e6352;   /* 次要內文：在 ivory/blush 等淺色底上 ≥4.5:1 */
+  --text-muted: #5a4f40;   /* 次要內文：在 white/ivory/pearl 上 ≥7:1（陽光下也讀得到） */
   --hairline: rgba(201, 162, 74, 0.45);   /* 金色細線 */
   --hairline-soft: rgba(201, 162, 74, 0.22);
   --blush: #f8ece4;                        /* 晨光淡粉，用於 #space */
@@ -30,6 +30,12 @@
 
   --gutter: clamp(16px, 5vw, 64px);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 互動語言：紙卡抬起（--ease-lift）＋觸控回彈（--ease-pop）＋全站唯一的 118° 白帶光澤（只掃 B 類金色表面） */
+  --ease-lift: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sheen: linear-gradient(118deg, transparent 40%, rgba(255, 248, 225, 0.55) 50%, transparent 60%);
+  --spark-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0Q5.6 4.4 10 5Q5.6 5.6 5 10Q4.4 5.6 0 5Q4.4 4.4 5 0Z'/%3E%3C/svg%3E");
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -63,46 +69,108 @@ h1, h2, h3 { font-family: var(--font-hand); font-weight: 400; line-height: 1.3; 
 
 .section-title { font-size: clamp(2rem, 5vw, 3.4rem); }
 
+/* ===== 按鈕 =====
+   修 bug：舊的 .btn:hover 用 background 簡寫，權重又高於 .btn--gold，把 foil 漸層洗成扁平芥末黃。
+   規則：任何 .btn 狀態只准寫 background-color / background-position，不准用 background 簡寫。 */
+
+/* 次鈕（原白框鈕）：平時就是 ivory 實心＋1.25px 金框，避免像標籤 */
 .btn {
-  --btn-fg: var(--text);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5em;
+  min-height: 44px;
   padding: 0.8em 1.7em;
+  border: 0;
   border-radius: 999px;
-  border: 1px solid var(--gold);
-  background: rgba(255, 255, 255, 0.7);
-  color: var(--btn-fg);
+  background-color: var(--ivory);
+  color: var(--text);
   text-decoration: none;
   font-size: 0.95rem;
   letter-spacing: 0.08em;
   line-height: 1.4;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset;
-  transition: background-color 0.3s, color 0.3s, box-shadow 0.3s, border-color 0.3s, transform 0.3s var(--ease-out);
+  box-shadow: inset 0 0 0 1.25px var(--gold-deep), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.28s var(--ease-lift), box-shadow 0.28s var(--ease-lift), background-color 0.28s, filter 0.2s;
 }
-.btn:hover { transform: translateY(-2px); background: var(--white); border-color: var(--gold-deep); box-shadow: var(--paper-shadow-sm); }
-.btn:active { transform: translateY(0); }
+.btn > svg { width: 1.1em; height: 1.1em; flex: none; }
 
-/* 金箔主按鈕 */
+/* 主鈕：平滑金箔（介面元件不加顆粒） */
 .btn--gold {
-  --btn-fg: #3a2c10;
-  border-color: rgba(154, 118, 40, 0.55);
+  color: #3a2c10;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
   background-color: var(--gold);
   background-image: var(--foil);
   background-size: 180% 100%;
   background-position: 0% 50%;
-  box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.75), inset 0 -1px 0 rgba(120, 88, 24, 0.25), 0 2px 4px rgba(120, 88, 24, 0.18), 0 8px 20px rgba(154, 118, 40, 0.18);
-  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
-  font-weight: 600;
-  transition: background-position 0.8s var(--ease-out), box-shadow 0.3s, transform 0.3s var(--ease-out);
+  box-shadow: inset 0 0 0 1px rgba(154, 118, 40, 0.55), inset 0 1px 0 rgba(255, 246, 214, 0.75), inset 0 -1px 0 rgba(120, 88, 24, 0.25), 0 2px 4px rgba(120, 88, 24, 0.18), 0 8px 20px rgba(154, 118, 40, 0.18);
+  isolation: isolate;
+  transition: transform 0.28s var(--ease-lift), box-shadow 0.28s var(--ease-lift), background-position 0.8s var(--ease-lift), filter 0.2s;
 }
-.btn--gold:hover {
+/* 光澤：118° 白帶從右下掃到左上，只在金色表面；不用 overflow:hidden，星芒才能飛出按鈕外 */
+.btn--gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--sheen) no-repeat;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+}
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+/* 有游標的裝置：上浮 1px、陰影拉長；金鈕再加光掃 */
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-1px);
+    background-color: var(--white);
+    box-shadow: inset 0 0 0 1.5px var(--gold-deep), var(--paper-shadow-sm);
+  }
+  .btn--gold:hover {
+    background-color: var(--gold); /* 不碰 background-image → foil 保留 */
+    background-position: 100% 50%;
+    box-shadow: inset 0 0 0 1px rgba(154, 118, 40, 0.7), inset 0 1px 0 rgba(255, 246, 214, 0.85), inset 0 -1px 0 rgba(120, 88, 24, 0.25), 0 4px 8px rgba(120, 88, 24, 0.2), 0 14px 28px rgba(154, 118, 40, 0.24);
+  }
+  .btn--gold:hover::after { animation: sheen 0.6s var(--ease-lift) both; }
+}
+
+/* 鍵盤焦點：所有裝置，視覺同 hover＋金色外框（保留按鈕自己的框線） */
+.btn:focus-visible {
+  outline: 2px solid var(--gold-ink);
+  outline-offset: 3px;
+  border-radius: 999px;
+  transform: translateY(-1px);
+  background-color: var(--white);
+  box-shadow: inset 0 0 0 1.5px var(--gold-deep), var(--paper-shadow-sm);
+}
+.btn--gold:focus-visible {
   background-color: var(--gold);
   background-position: 100% 50%;
-  border-color: rgba(154, 118, 40, 0.7);
-  box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.85), inset 0 -1px 0 rgba(120, 88, 24, 0.25), 0 4px 8px rgba(120, 88, 24, 0.2), 0 14px 28px rgba(154, 118, 40, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(154, 118, 40, 0.7), inset 0 1px 0 rgba(255, 246, 214, 0.85), 0 4px 8px rgba(120, 88, 24, 0.2), 0 14px 28px rgba(154, 118, 40, 0.24);
+}
+.btn--gold:focus-visible::after { animation: sheen 0.6s var(--ease-lift) both; }
+
+/* 觸控：按下明顯變深＋縮小，放開以 --ease-pop 回彈；放開後 JS 加 .is-released 補一次光掃 */
+@media (hover: none) {
+  .btn { transition: transform 0.22s var(--ease-pop), filter 0.2s, box-shadow 0.2s; }
+  .btn:active, .btn.is-pressed { transform: scale(0.96); filter: brightness(0.92); transition-duration: 0.08s; }
+  .btn--gold.is-released::after { animation: sheen 0.6s var(--ease-lift) both; }
+}
+
+/* 主 CTA 按下時迸出的 3 顆四芒星（motion.ts 的 ctaSparks 產生）：平滑金、logo 四芒形 */
+.cta-spark {
+  position: absolute;
+  width: var(--s, 7px);
+  height: var(--s, 7px);
+  pointer-events: none;
+  background: var(--foil);
+  -webkit-mask: var(--spark-mask) center / contain no-repeat;
+  mask: var(--spark-mask) center / contain no-repeat;
+  z-index: 2;
 }
 
 /* 金箔文字（含單色後備） */
@@ -143,4 +211,7 @@ h1, h2, h3 { font-family: var(--font-hand); font-weight: 400; line-height: 1.3; 
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  /* 互動只保留顏色、框線、陰影：關掉位移、光掃、星芒 */
+  .btn:hover, .btn:focus-visible, .btn:active, .btn.is-pressed { transform: none; }
+  .btn--gold::after, .cta-spark { display: none; }
 }

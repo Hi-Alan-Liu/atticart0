@@ -40,28 +40,105 @@ const frontWin = front
   .filter((_, i) => i % 2 === 1)
   .map(([x, w, h]) => ({ x: x + w / 2 - 6, y: 220 - h + 18 }));
 
-// 月旁星芒
-const sparks: [number, number, number][] = [[-70, -40, 14], [-92, 18, 8], [-58, 62, 6], [56, 74, 9], [-30, -78, 5]];
-const star = (r: number) => `M0 ${-r} Q0 0 ${r} 0 Q0 0 0 ${r} Q0 0 ${-r} 0 Q0 0 0 ${-r} Z`;
+// 頁尾月牙：hero 月牙（開口 -35°、R400 本地座標）的縮小版，首尾呼應（規格見 discussion/r3-art.md §5）
+const CRESCENT = 'M-50.2 -397 A400 400 0 1 0 356 182.6 A360 360 0 1 1 -50.2 -397 Z';
+const CRESCENT_RIM = 'M-50.2 -397 A400 400 0 1 0 356 182.6';
+const CRESCENT_INNER = 'M356 182.6 A360 360 0 1 1 -50.2 -397';
+// 屋剪影：HeroMoon 童話屋的 5 個紙片外形（主塔、尖頂、矮塔身、矮塔頂、煙囪），只亮閣樓圓窗
+const HOUSE = [
+  'M-46 2 C-48 -40 -41 -92 -47 -138 L36 -142 C30 -98 37 -46 33 2 Z',
+  'M-62 -128 Q-34 -150 -22 -200 Q-12 -244 -2 -272 Q4 -290 18 -296 Q30 -299 35 -290 Q21 -288 15 -276 Q10 -250 14 -214 Q20 -168 48 -134 Q-8 -146 -62 -128 Z',
+  'M24 2 L27 -84 L86 -81 L88 4 Z',
+  'M16 -78 Q42 -104 57 -146 Q61 -154 66 -146 Q78 -106 98 -76 Q57 -88 16 -78 Z',
+  'M-49 -138 L-53 -180 L-37 -182 L-34 -146 Z',
+];
+// logo 金箔星芒（883 座標系，與 HeroMoon 同一組），以 rotate(-25) scale(400/336) 對到月牙左緣
+const f = (n: number) => +n.toFixed(1);
+const star = (cx: number, cy: number, tips: number[], inner: number, rot = 0) => {
+  const n = tips.length;
+  const pts: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = ((rot + (i * 360) / n - 90) * Math.PI) / 180;
+    const b = ((rot + ((i + 0.5) * 360) / n - 90) * Math.PI) / 180;
+    pts.push(`${f(cx + tips[i] * Math.cos(a))} ${f(cy + tips[i] * Math.sin(a))}`);
+    pts.push(`${f(cx + inner * Math.cos(b))} ${f(cy + inner * Math.sin(b))}`);
+  }
+  return `M${pts.join(' L')} Z`;
+};
+const pentagon = (cx: number, cy: number, r: number, rot = 0) =>
+  `M${Array.from({ length: 5 }, (_, i) => {
+    const a = ((rot + i * 72 - 90) * Math.PI) / 180;
+    return `${f(cx + r * Math.cos(a))} ${f(cy + r * Math.sin(a))}`;
+  }).join(' L')} Z`;
+const hollow = (cx: number, cy: number, r0: number, lens: number[]) =>
+  lens
+    .map((l, i) => {
+      const a = ((i * 360) / lens.length - 90) * (Math.PI / 180);
+      return `M${f(cx + r0 * Math.cos(a))} ${f(cy + r0 * Math.sin(a))} L${f(cx + l * Math.cos(a))} ${f(cy + l * Math.sin(a))}`;
+    })
+    .join(' ');
+const logoSparks = [
+  { d: pentagon(186, 208, 10, 8), k: 'fleck' },
+  { d: star(138, 282, [70, 36, 58, 36, 70, 36, 50, 36], 8.5), k: 'star' },
+  { d: hollow(86, 355, 10, [28, 17, 23, 17, 27, 17, 23, 17]), k: 'hollow' },
+  { d: pentagon(177, 395, 7.5, 20), k: 'fleck' },
+  { d: star(31, 477, [36, 28, 34, 28, 36, 28, 34, 28], 7), k: 'star' },
+  { d: pentagon(143, 522, 8, -10), k: 'fleck' },
+  { d: pentagon(182, 558, 4.5), k: 'fleck' },
+  { d: star(251, 622, [27, 23, 27, 23], 8.5, 32), k: 'star' },
+  { d: star(403, 719, [18, 14, 18, 14], 4.6), k: 'star' },
+  { d: star(373, 760, [29, 24, 27, 24], 7), k: 'star' },
+];
 ---
 
 <footer class="goodnight" id="contact" aria-labelledby="contact-title">
   <svg class="paper-edge" viewBox="0 0 1440 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 V20 C140 6 280 8 400 20 S640 34 780 22 S1060 4 1200 16 S1380 30 1440 20 V36 Z" /></svg>
 
-  <!-- 金箔新月（logo 的 C 形），捲到這裡時緩緩落定 -->
-  <svg class="goodnight__moon" viewBox="-110 -110 220 220" aria-hidden="true">
+  <!-- 頁尾月牙：與 hero 同一條月牙、同角度，凹槽裡的小屋只亮閣樓圓窗（開頭「入住」、結尾「晚安」）。捲到這裡時緩緩落定 -->
+  <svg class="goodnight__moon" viewBox="-480 -480 960 960" aria-hidden="true">
     <defs>
-      <mask id="crescentMask">
-        <circle r="78" fill="#fff" />
-        <circle cx="16" cy="-6" r="72" fill="#000" />
-      </mask>
+      <radialGradient id="gnHalo">
+        <stop offset="0" stop-color="#efe2c2" stop-opacity="0.85" />
+        <stop offset="0.5" stop-color="#f4ead2" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#fbf9f4" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="gnFace" gradientUnits="userSpaceOnUse" x1="-327.7" y1="229.4" x2="98.3" y2="-68.9">
+        <stop offset="0" stop-color="#ffffff" />
+        <stop offset="0.75" stop-color="#fdfbf6" />
+        <stop offset="1" stop-color="#f3ead6" />
+      </linearGradient>
+      <radialGradient id="gnWinLight">
+        <stop offset="0" stop-color="#fff3d0" />
+        <stop offset="1" stop-color="#f0d488" />
+      </radialGradient>
+      <radialGradient id="gnWinHalo">
+        <stop offset="0" stop-color="#fff3d0" stop-opacity="0.9" />
+        <stop offset="1" stop-color="#fff3d0" stop-opacity="0" />
+      </radialGradient>
     </defs>
-    <circle class="goodnight__moon-disc" r="78" fill="url(#foil)" mask="url(#crescentMask)" filter="url(#foilGrain)" />
-    <g fill="url(#foil)" class="goodnight__sparks">
-      {sparks.map(([x, y, r]) => <path transform={`translate(${x} ${y})`} d={star(r)} />)}
-      <circle cx="-84" cy="-10" r="2.6" />
-      <circle cx="-46" cy="88" r="2.2" />
+    <circle class="goodnight__halo" cx="40" cy="40" r="460" fill="url(#gnHalo)" />
+    <path d={CRESCENT} fill="url(#gnFace)" filter="url(#paperLift)" />
+    <path d={CRESCENT_INNER} fill="none" stroke="#e6d8b8" stroke-width="1.5" />
+    <g fill="none" stroke-width="7" stroke-linecap="round">
+      <path d={CRESCENT_RIM} stroke="url(#foil)" />
+      <path d={CRESCENT_RIM} stroke="url(#foilGrainTex) none" />
     </g>
+    <g transform="rotate(-25) scale(1.1905) translate(-433 -422)">
+      {logoSparks.map((sp) =>
+        sp.k === 'hollow'
+          ? <g fill="none" stroke-width="6" stroke-linecap="round"><path d={sp.d} stroke="url(#foil)" /><path d={sp.d} stroke="url(#foilGrainTex) none" /></g>
+          : <g><path d={sp.d} fill="url(#foil)" /><path d={sp.d} fill="url(#foilGrainTex) none" /></g>
+      )}
+    </g>
+    <g transform="translate(70 292) scale(1.15)">
+      <g fill="#ffffff" filter="url(#paperLift)">
+        {HOUSE.map((d) => <path d={d} />)}
+      </g>
+    </g>
+    <circle cx="63.1" cy="163.2" r="52" fill="url(#gnWinHalo)" />
+    <circle cx="63.1" cy="163.2" r="24" fill="url(#foil)" />
+    <circle cx="63.1" cy="163.2" r="24" fill="url(#foilGrainTex) none" />
+    <circle cx="63.1" cy="163.2" r="18" fill="url(#gnWinLight)" />
   </svg>
 
   <div class="goodnight__inner">
@@ -140,12 +217,14 @@ const star = (r: number) => `M0 ${-r} Q0 0 ${r} 0 Q0 0 0 ${r} Q0 0 ${-r} 0 Q0 0 
       linear-gradient(180deg, var(--white) 0%, var(--pearl) 40%, #f3ead8 100%);
     color: var(--text);
     padding: clamp(120px, 16vw, 220px) var(--gutter) 0;
+    /* 月牙落定前會從右上方滑入（xPercent 25、scale 1.2），水平方向裁掉，免得撐寬手機版面；clip 不影響垂直方向的紙緣 */
+    overflow-x: clip;
   }
   .goodnight__moon {
     position: absolute;
     right: 10%;
     top: clamp(56px, 9vw, 140px);
-    width: clamp(110px, 14vw, 200px);
+    width: clamp(140px, 18vw, 240px);
     height: auto;
     overflow: visible;
     pointer-events: none;
@@ -163,8 +242,24 @@ const star = (r: number) => `M0 ${-r} Q0 0 ${r} 0 Q0 0 0 ${r} Q0 0 ${-r} 0 Q0 0 
   }
   .info dt { font-size: 0.78rem; letter-spacing: 0.22em; color: var(--gold-ink); }
   .info dd { margin: 6px 0 0; }
-  .info a { text-decoration: none; color: var(--text); border-bottom: 1px solid var(--hairline); transition: border-color 0.3s, color 0.3s; }
-  .info a:hover { border-color: var(--gold-ink); color: var(--gold-ink); }
+  /* 頁尾連結：平時淡金底線（看得出能點），hover 時深金線由左畫過 */
+  .info a {
+    padding-bottom: 2px;
+    text-decoration: none;
+    color: var(--text);
+    background:
+      linear-gradient(var(--gold-ink), var(--gold-ink)) 0 100% / 0 1px no-repeat,
+      linear-gradient(var(--hairline), var(--hairline)) 0 100% / 100% 1px no-repeat;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-size 0.32s var(--ease-lift), color 0.28s;
+  }
+  @media (hover: hover) {
+    .info a:hover { color: var(--gold-ink); background-size: 100% 1px, 100% 1px; }
+  }
+  .info a:focus-visible { color: var(--gold-ink); background-size: 100% 1px, 100% 1px; outline: 2px solid var(--gold-ink); outline-offset: 3px; box-shadow: none; }
+  @media (hover: none) {
+    .info a:active { color: var(--gold-ink); background-size: 100% 1px, 100% 1px; transition-duration: 0.08s; }
+  }
   .info__social { display: flex; gap: 16px; flex-wrap: wrap; }
   .skyline {
     position: relative;

@@ -47,7 +47,7 @@ const sparks: [number, number, number][] = [
           <g>
             <circle cx={cx} cy={cy} r={r + 4} fill="#fbf7ef" filter="url(#paperDeboss)" />
             {c === 'foil'
-              ? <circle cx={cx} cy={cy} r={r} fill="url(#foil)" filter="url(#foilGrain)" />
+              ? <g><circle cx={cx} cy={cy} r={r} fill="url(#foil)" /><circle cx={cx} cy={cy} r={r} fill="url(#foilGrainTex)" /></g>
               : <circle cx={cx} cy={cy} r={r} fill={c} />}
             <circle cx={cx - r * 0.35} cy={cy - r * 0.38} r={r * 0.28} fill="#fff" opacity="0.55" />
           </g>
@@ -57,13 +57,15 @@ const sparks: [number, number, number][] = [
       <!-- 畫筆：白色筆桿、金箔金屬環、沾了金箔的筆尖 -->
       <g filter="url(#paperLift)">
         <path d="M60 66 L88 236 l-7 1 L54 68 Z" fill="#ffffff" />
-        <path d="M58 44 q5 -22 10 0 l-3 24 h-5 Z" fill="url(#foil)" filter="url(#foilGrain)" />
+        <path d="M58 44 q5 -22 10 0 l-3 24 h-5 Z" fill="url(#foil)" />
+        <path d="M58 44 q5 -22 10 0 l-3 24 h-5 Z" fill="url(#foilGrainTex)" />
         <path d="M54 68 l11 -1 1 8 -11 1 Z" fill="url(#foil)" />
       </g>
       <!-- 刮刀：白刀面、金箔刀柄 -->
       <g filter="url(#paperLift)">
         <path d="M354 50 q10 30 12 66 l-10 2 q-6 -34 -2 -68 Z" fill="#ffffff" />
-        <path d="M357 118 l9 -1 l8 118 l-9 1 Z" fill="url(#foil)" filter="url(#foilGrain)" />
+        <path d="M357 118 l9 -1 l8 118 l-9 1 Z" fill="url(#foil)" />
+        <path d="M357 118 l9 -1 l8 118 l-9 1 Z" fill="url(#foilGrainTex)" />
       </g>
 
       <!-- 金箔星芒 -->

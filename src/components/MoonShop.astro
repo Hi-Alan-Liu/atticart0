@@ -24,6 +24,7 @@ const imageOf = (name: string) => {
     <ul class="lanterns">
       {products.map((p, i) => (
         <li class="lantern" style={`--delay:${i * -1.7}s`} data-reveal>
+          <div class="lantern__float">
           <a href={p.href} target="_blank" rel="noopener">
             <div class="lantern__photo">
               <Picture
@@ -47,9 +48,17 @@ const imageOf = (name: string) => {
               </div>
             </div>
           </a>
+          </div>
         </li>
       ))}
     </ul>
+
+    <p class="shop__course" data-reveal>
+      <a href="#course-rhone">
+        <svg class="shop__course-moon" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-1.5 -11.9 A12 12 0 1 0 10.7 5.5 A10.8 10.8 0 1 1 -1.5 -11.9 Z" /></svg>
+        <span>想親手畫一盞？看《隆河星夜》夜燈繪畫課</span><span class="shop__course-arrow" aria-hidden="true">→</span>
+      </a>
+    </p>
 
     <div class="shop__more" data-reveal>
       <a class="btn btn--gold" href={contact.pinkoi} target="_blank" rel="noopener">逛逛 Pinkoi 全店 ★ 5.0</a>
@@ -66,20 +75,27 @@ const imageOf = (name: string) => {
     background:
       radial-gradient(50% 36% at 50% 0%, rgba(236, 212, 150, 0.22), transparent 72%),
       var(--pearl);
-    padding: clamp(96px, 12vw, 160px) var(--gutter);
+    padding: clamp(64px, 8vw, 112px) var(--gutter);
   }
   .shop__inner { max-width: 1120px; margin: 0 auto; }
   .shop__head { text-align: center; }
-  .shop__head p { color: var(--text-muted); margin: 1.2rem 0 0; }
+  .shop__head p { color: var(--text-muted); margin: 1rem 0 0; }
 
+  /* 商品數量不固定（目前 2 件）：固定欄寬、整排置中 */
   .lanterns {
     list-style: none;
     padding: 0;
-    margin: clamp(56px, 7vw, 88px) 0 0;
+    margin: clamp(40px, 5vw, 64px) 0 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(24px, 3vw, 40px);
+    grid-template-columns: repeat(auto-fit, minmax(0, 340px));
+    justify-content: center;
+    gap: clamp(24px, 4vw, 56px);
   }
+  /* 三層分工：li 給捲動淡入（data-reveal）、.lantern__float 漂浮、a 做「紙卡被拿起」，transform 互不搶 */
+  .lantern__float { height: 100%; animation: float var(--float-dur, 7s) ease-in-out var(--delay) infinite; }
+  :global(.shop.is-offscreen) .lantern__float { animation-play-state: paused; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--float-amp, -8px)); } }
+
   .lantern a {
     position: relative;
     display: flex;
@@ -91,10 +107,10 @@ const imageOf = (name: string) => {
     border-radius: 6px;
     background: var(--white);
     box-shadow: var(--paper-shadow);
-    animation: float 7s ease-in-out var(--delay) infinite;
-    transition: box-shadow 0.5s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.32s var(--ease-lift), box-shadow 0.32s var(--ease-lift);
   }
-  /* 金箔細框：平常淡淡一圈，hover 時整圈亮起 */
+  /* 金箔細框：平常淡淡一圈，拿起時亮起 */
   .lantern a::before {
     content: '';
     position: absolute;
@@ -106,33 +122,77 @@ const imageOf = (name: string) => {
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     opacity: 0.45;
-    transition: opacity 0.5s var(--ease-out);
+    transition: opacity 0.32s var(--ease-lift);
     pointer-events: none;
   }
-  .lantern a:hover,
-  .lantern a:focus-visible {
-    box-shadow: var(--paper-shadow), 0 0 0 4px rgba(236, 212, 150, 0.22), 0 12px 48px rgba(201, 162, 74, 0.28);
-  }
-  .lantern a:hover::before,
-  .lantern a:focus-visible::before { opacity: 1; }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
   .lantern__photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 3px; background: var(--ivory); }
-  .lantern__photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease-out); }
+  .lantern__photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease-lift); }
   .lantern__photo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--paper-inset); pointer-events: none; }
-  .lantern a:hover .lantern__photo :global(img) { transform: scale(1.04); }
 
   .lantern__body { padding: 18px 10px 8px; display: flex; flex-direction: column; flex: 1; }
   .lantern__body h3 { font-size: 1.3rem; }
-  .lantern__body p { margin: 6px 0 16px; font-size: 0.88rem; color: var(--text-muted); }
+  .lantern__body p { margin: 6px 0 16px; font-size: 0.94rem; color: var(--text-muted); }
   .lantern__foot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hairline-soft); }
   .lantern__price { font-family: var(--font-latin); font-size: 1.15rem; color: var(--gold-ink); }
-  .lantern__go { font-size: 0.82rem; color: var(--text-muted); white-space: nowrap; }
-  .lantern a:hover .lantern__go { color: var(--gold-ink); }
+  .lantern__go { font-size: 0.94rem; color: var(--gold-ink); white-space: nowrap; }
+  .lantern__go > span[aria-hidden] { display: inline-block; transition: transform 0.32s var(--ease-lift); }
 
-  .shop__more { text-align: center; margin-top: 56px; }
+  /* 紙卡被拿起：上浮＋微傾＋陰影往下拉長（不用均勻外光暈） */
+  @media (hover: hover) {
+    .lantern a:hover {
+      transform: translateY(-3px) rotate(-1.2deg);
+      box-shadow: 0 2px 2px rgba(110, 90, 50, 0.08), 0 14px 24px rgba(110, 90, 50, 0.14), 0 32px 60px rgba(110, 90, 50, 0.14);
+    }
+    .lantern a:hover::before { opacity: 0.9; }
+    .lantern a:hover .lantern__photo :global(img) { transform: scale(1.03); }
+    .lantern a:hover .lantern__go > span[aria-hidden] { transform: translateX(3px); }
+  }
+  .lantern a:focus-visible {
+    outline: 2px solid var(--gold-ink);
+    outline-offset: 4px;
+    transform: translateY(-3px);
+    box-shadow: 0 2px 2px rgba(110, 90, 50, 0.08), 0 14px 24px rgba(110, 90, 50, 0.14), 0 32px 60px rgba(110, 90, 50, 0.14);
+  }
+  .lantern a:focus-visible::before { opacity: 0.9; }
+  @media (hover: none) {
+    .lantern a { transition: transform 0.22s var(--ease-pop), box-shadow 0.2s; }
+    .lantern a:active, .lantern a:global(.is-pressed) { transform: scale(0.98); box-shadow: var(--paper-shadow-sm); transition-duration: 0.08s; }
+  }
+
+  /* 《隆河星夜》是課程：只留一條月牙文字連結，指向菜單 */
+  .shop__course { text-align: center; margin: clamp(32px, 4vw, 48px) 0 0; }
+  .shop__course a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    min-height: 44px;
+    color: var(--gold-ink);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    background:
+      linear-gradient(var(--gold-ink), var(--gold-ink)) 0 calc(100% - 8px) / 0 1px no-repeat,
+      linear-gradient(var(--hairline), var(--hairline)) 0 calc(100% - 8px) / 100% 1px no-repeat;
+    transition: background-size 0.32s var(--ease-lift);
+  }
+  .shop__course-moon { width: 14px; height: 14px; flex: none; fill: var(--gold); }
+  .shop__course-arrow { display: inline-block; transition: transform 0.32s var(--ease-lift); }
+  @media (hover: hover) {
+    .shop__course a:hover { background-size: 100% 1px, 100% 1px; }
+    .shop__course a:hover .shop__course-arrow { transform: translateX(3px); }
+  }
+  .shop__course a:focus-visible { background-size: 100% 1px, 100% 1px; }
+  @media (hover: none) { .shop__course a:active { background-size: 100% 1px, 100% 1px; } }
+
+  .shop__more { text-align: center; margin-top: clamp(28px, 3vw, 40px); }
 
   @media (max-width: 860px) {
-    .lanterns { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; }
+    .lanterns { grid-template-columns: minmax(0, 420px); }
+    .lantern__float { --float-amp: -3px; --float-dur: 10s; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lantern__float { animation: none; }
+    .lantern a:hover, .lantern a:focus-visible, .lantern a:active, .lantern a:global(.is-pressed) { transform: none; }
   }
 </style>
