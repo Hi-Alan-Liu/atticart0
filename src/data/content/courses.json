@@ -1,0 +1,91 @@
+[
+  {
+    "title": "單堂體驗",
+    "en": "Tasting",
+    "items": [
+      {
+        "id": "acrylic",
+        "name": "壓克力 / 油畫",
+        "note": "零基礎也能帶走一幅完整作品",
+        "price": "NT$1,200",
+        "audience": [
+          "零基礎可"
+        ]
+      },
+      {
+        "id": "pearl-moon",
+        "name": "珍珠寶石月亮繪畫",
+        "note": "屋塔房獨家珍珠系列",
+        "duration": "2 小時",
+        "price": "NT$1,680",
+        "tag": "招牌",
+        "slots": "週三至週日 13:30–20:30",
+        "work": "pearl-moon-painting.jpg",
+        "workFocus": "50% 65%"
+      },
+      {
+        "id": "pearl-ocean",
+        "name": "珍珠海洋美感設計",
+        "note": "屋塔房獨家珍珠系列",
+        "duration": "2 小時",
+        "price": "NT$1,980",
+        "slots": "週三至週日 13:30–20:30",
+        "work": "pearl-ocean-design.jpg"
+      },
+      {
+        "id": "rhone",
+        "name": "梵谷《隆河星夜》夜燈繪畫",
+        "note": "畫完點亮，帶回一盞星夜",
+        "duration": "3–3.5 小時",
+        "price": "NT$2,980",
+        "unit": "/ 人",
+        "tag": "人氣",
+        "work": "rhone-starry-night-lamp.jpg",
+        "workFocus": "50% 55%"
+      }
+    ]
+  },
+  {
+    "title": "常態課程",
+    "en": "Regulars",
+    "groupNote": "費用與時段依班別安排，歡迎私訊或來電詢問",
+    "items": [
+      {
+        "id": "kids",
+        "name": "國小美術",
+        "note": "平面繪畫 · 立體捏塑 · 電腦繪圖",
+        "audience": [
+          "小一以上"
+        ]
+      },
+      {
+        "id": "adult",
+        "name": "成人繪畫",
+        "note": "水彩 · 素描 · 插畫，依程度安排"
+      },
+      {
+        "id": "family",
+        "name": "親子單堂體驗",
+        "note": "大手牽小手，一起完成一件作品"
+      }
+    ]
+  },
+  {
+    "title": "數位課程",
+    "en": "Digital",
+    "items": [
+      {
+        "id": "3dsmax",
+        "name": "3DS MAX",
+        "note": "4 堂 × 2 小時 · 家教 NT$9,600",
+        "price": "團班 NT$4,800"
+      },
+      {
+        "id": "zbrush",
+        "name": "ZBrush",
+        "note": "4 堂 × 2 小時 · 家教 NT$12,000",
+        "price": "團班 NT$6,000"
+      }
+    ]
+  }
+]

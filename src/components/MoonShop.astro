@@ -4,7 +4,7 @@ import type { ImageMetadata } from 'astro';
 import { products, contact } from '../data/site';
 
 // 商品照片：src/assets/products/<檔名>（取自各商品的 Pinkoi 商品頁）
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/products/*.{jpg,jpeg,png}', { eager: true });
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/products/*.{jpg,jpeg,png,webp}', { eager: true });
 const imageOf = (name: string) => {
   const mod = files[`../assets/products/${name}`];
   if (!mod) throw new Error(`找不到商品照片：src/assets/products/${name}`);

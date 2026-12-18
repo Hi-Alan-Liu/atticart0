@@ -4,7 +4,7 @@ import type { ImageMetadata } from 'astro';
 import { works } from '../data/site';
 
 // 作品照片：src/assets/works/<檔名>，由 Astro 產生 AVIF / WebP 多尺寸
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.{jpg,jpeg,png}', { eager: true });
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.{jpg,jpeg,png,webp}', { eager: true });
 const imageOf = (name: string) => {
   const mod = files[`../assets/works/${name}`];
   if (!mod) throw new Error(`找不到作品照片：src/assets/works/${name}`);

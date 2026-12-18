@@ -1,0 +1,20 @@
+{
+  "name": "atticart-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "月亮上的屋塔房 ATTIC ART 網站後台：編輯 src/data/content 並 commit 回 GitHub",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file=.env server.js",
+    "hash-password": "node scripts/hash-password.js",
+    "test": "node test/e2e.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "hono": "4.13.23"
+  }
+}

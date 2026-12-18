@@ -2,7 +2,8 @@
 
 「Drawing on the moon」——高雄手作畫室的官方網站原型。
 
-線上預覽（GitHub Pages）：https://hi-alan-liu.github.io/atticart0/
+- 正式站與後台：部署在 Railway（設定步驟見 [`docs/admin.md`](docs/admin.md)）
+- 備援預覽（GitHub Pages）：https://hi-alan-liu.github.io/atticart0/
 
 ## 開發
 
@@ -12,7 +13,9 @@ npm run dev      # http://localhost:4321/atticart0/
 npm run build    # 輸出到 dist/
 ```
 
-推送到 `main` 後由 `.github/workflows/deploy.yml` 自動部署到 GitHub Pages。
+推送到 `main` 後：
+- Railway 前台服務依根目錄的 `railway.json` 自動 build，並用 `server.mjs` 提供靜態檔案。需要設定 `SITE_URL=https://<網域>`，base 會自動改成 `/`。
+- `.github/workflows/deploy.yml` 同時部署一份到 GitHub Pages 當作備援，網址在 `/atticart0/` 子路徑下。
 
 ## 架構
 
@@ -30,7 +33,7 @@ npm run build    # 輸出到 dist/
 | 包場 | `SpaceDawn.astro` | 天色由夜轉黎明 |
 | 聯絡 | `GoodnightFooter.astro` | 月亮退回夜空、城市屋頂線 |
 
-內容集中在 `src/data/site.ts`，之後可改接 CMS。
+網站內容放在 `src/data/content/*.json`，由後台（`admin/`）編輯，再 commit 回 repo。`src/data/site.ts` 負責驗證格式：格式錯誤時 build 會失敗，線上會繼續顯示舊版網站。
 
 ## 視覺方向
 
@@ -39,8 +42,8 @@ npm run build    # 輸出到 dist/
 ## SEO
 
 - `Base.astro`：canonical、Open Graph／Twitter 分享卡（`public/og-image.png`）、在地 geo 標籤
-- `SeoJsonLd.astro`：LocalBusiness＋課程＋商品結構化資料，內容讀自 `src/data/site.ts`
-- `@astrojs/sitemap` 自動產生 sitemap；GitHub Pages 子路徑期間請到 Google Search Console 手動提交 `sitemap-index.xml`
+- `SeoJsonLd.astro`：LocalBusiness＋課程＋商品結構化資料，內容讀自 `src/data/content/`
+- `@astrojs/sitemap` 自動產生 sitemap；`robots.txt` 由 `src/pages/robots.txt.ts` 依部署網址產生
 
 ## 待工作室確認／提供
 
@@ -52,4 +55,4 @@ npm run build    # 輸出到 dist/
 
 ## 改用自有網域時
 
-把 `astro.config.mjs` 的 `site` 換成網域，`base` 改為 `'/'`，並更新 `public/robots.txt` 的 Sitemap 網址。
+在 Railway 前台服務綁定網域，再把環境變數 `SITE_URL` 改成該網域（canonical、sitemap、robots 會一起更新），後台的 `SITE_URL` 也要一併修改。

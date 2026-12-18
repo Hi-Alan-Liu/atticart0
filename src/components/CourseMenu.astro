@@ -4,7 +4,7 @@ import type { ImageMetadata } from 'astro';
 import { courseGroups, contact, works, bookingNotes, type Course } from '../data/site';
 
 // 成品縮圖：沿用作品區的照片（src/assets/works/），只連結業主已提供的作品
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.{jpg,jpeg,png}', { eager: true });
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.{jpg,jpeg,png,webp}', { eager: true });
 const imageOf = (name: string) => {
   const mod = files[`../assets/works/${name}`];
   if (!mod) throw new Error(`找不到作品照片：src/assets/works/${name}`);
@@ -129,10 +129,12 @@ const hasThumbs = (items: Course[]) => items.some((c) => c.work);
         <ol class="booking__steps">
           {bookingNotes.steps.map((s) => <li>{s}</li>)}
         </ol>
+        {bookingNotes.slotsNote && (
         <p class="booking__slots">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
-          {bookingNotes.pearlSlots}
+          {bookingNotes.slotsNote}
         </p>
+        )}
       </div>
       <div class="booking__actions">
         <a class="btn btn--gold" href={contact.messenger} target="_blank" rel="noopener">

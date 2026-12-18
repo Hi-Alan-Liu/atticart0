@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbf9f4">
+  <title>屋塔房後台</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap">
+  <link rel="stylesheet" href="/assets/admin.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" type="button" aria-controls="nav" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>選單
+    </button>
+    <a class="brand" href="#/">
+      <img class="brand-mark" src="/assets/favicon.svg" alt="">
+      <span class="brand-name">屋塔房後台<span class="brand-sub">ATTIC ART</span></span>
+    </a>
+    <span class="spacer"></span>
+  </header>
+  <div class="nav-backdrop" id="nav-backdrop" hidden></div>
+  <nav class="nav" id="nav" aria-label="後台選單"></nav>
+  <main id="view" tabindex="-1"><div class="loading"><div class="spinner"></div></div></main>
+  <div class="savebar" id="savebar" role="region" aria-label="儲存">
+    <span class="msg">有尚未儲存的修改</span>
+    <button class="btn" type="button" id="discard-btn">放棄修改</button>
+    <button class="btn primary" type="button" id="save-btn">儲存並發布</button>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

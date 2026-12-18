@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbf9f4">
+  <title>登入｜屋塔房後台</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap">
+  <link rel="stylesheet" href="/assets/admin.css">
+  <script type="module" src="/assets/login.js"></script>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="card login-card">
+      <img class="brand-mark" src="/assets/favicon.svg" alt="">
+      <h1>月亮上的屋塔房</h1>
+      <p class="sub">網站後台管理</p>
+      <form id="login" novalidate>
+        <div class="field">
+          <label for="username">帳號</label>
+          <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="password">密碼</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="err-msg" id="err" role="alert" hidden></p>
+        <button class="btn primary block" type="submit">登入</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

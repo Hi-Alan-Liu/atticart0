@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-
-# 注意：GitHub Pages 子路徑下，搜尋引擎只讀網域根目錄的 robots.txt。
-# 換成自有網域後此檔才會生效；在那之前請到 Google Search Console 手動提交 sitemap。
-Sitemap: https://hi-alan-liu.github.io/atticart0/sitemap-index.xml
